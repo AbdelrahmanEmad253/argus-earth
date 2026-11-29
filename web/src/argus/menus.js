@@ -31,7 +31,8 @@ export function useArgusActions() {
   const open = (id) => {
     if (!isOpen(id)) chrome.act('toggle', id);
   };
-  const category = (re) => finder.categories.find((c) => re.test(c.label))?.key;
+  // Keys are language-independent ('group:Weather'); labels are translated.
+  const category = (name) => finder.categories.find((c) => c.key === `group:${name}`)?.key;
 
   return {
     globe: (name) => () => globe.act(name),
@@ -43,10 +44,10 @@ export function useArgusActions() {
     keys,
     finder,
     // Open the layer list, filtered to a category (or everything).
-    layers: (re) => () => {
+    layers: (name) => () => {
       open('data-panel');
-      if (!re) return finder.clearAll();
-      const key = category(re);
+      if (!name) return finder.clearAll();
+      const key = category(name);
       finder.clearAll();
       if (key) finder.select({ category: key });
     },
@@ -68,6 +69,7 @@ export function buildMenus(a) {
     run: a.togglePanel(id),
     checked: a.offered(id) && a.isOpen(id),
     disabled: !a.offered(id),
+    tip: a.offered(id) ? undefined : 'Turn on a matching layer first',
     ...extra,
   });
   const style = (text, name) => ({
@@ -102,15 +104,15 @@ export function buildMenus(a) {
     {
       text: 'Weather',
       items: [
-        { text: 'Weather layers', run: a.layers(/weather/i) },
-        panel('Weather panel', 'weather-panel', { tip: 'Turn on a weather layer first' }),
+        { text: 'Weather layers', run: a.layers('Weather') },
+        panel('Weather panel', 'weather-panel'),
       ],
     },
     {
       text: 'Cameras',
       items: [
         panel('CCTV viewer', 'cctv-panel'),
-        { text: 'Camera layers', run: a.layers(/camera/i) },
+        { text: 'Camera layers', run: a.layers('Cameras') },
         SEP,
         panel('Street level', 'street-level-panel'),
         panel('Recent imagery', 'recent-imagery-panel'),
@@ -205,6 +207,7 @@ export function buildToolbar(a) {
     { icon: 'view_in_ar', tip: 'Tilt or straighten the map', run: a.globe('tilt') },
     { icon: 'navigation', tip: 'North up', run: a.globe('northUp') },
     { sep: true },
+    { icon: 'draw', tip: 'Draw on the globe', run: () => a.display.act('toggleDraw') },
     { icon: 'location_on', tip: 'Locations', run: a.togglePanel('location-bar') },
     { icon: 'layers', tip: 'Data layers', run: a.togglePanel('data-panel') },
     { icon: 'layers_clear', tip: 'Turn off all selected layers', run: a.globe('clear') },

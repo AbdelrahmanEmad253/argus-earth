@@ -52,7 +52,8 @@ function baseRect(el, key) {
 
 function settle(key) {
   const el = document.querySelector(STACKS[key]);
-  if (!el || !state[key]) return;
+  // The shell transform is only active on the desktop layout; elsewhere the geometry is not ours.
+  if (!el || !state[key] || getComputedStyle(el).transform === 'none') return;
   state[key] = clampOffset(state[key], baseRect(el, key), innerWidth, innerHeight);
   apply(el, key);
   save(state);
@@ -82,6 +83,7 @@ export function installStackDragging() {
     const key = Object.keys(STACKS).find((k) => handle.closest(STACKS[k]));
     if (!key) return;
     const el = document.querySelector(STACKS[key]);
+    if (getComputedStyle(el).transform === 'none') return;
     const start = { x: e.clientX, y: e.clientY, off: { ...(state[key] ?? { x: 0, y: 0 }) } };
     const base = baseRect(el, key);
     let moved = false;
@@ -97,10 +99,12 @@ export function installStackDragging() {
     const up = () => {
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', up);
+      removeEventListener('pointercancel', up);
       document.body.classList.remove('argus-dragging');
       if (moved) save(state);
     };
     addEventListener('pointermove', move);
     addEventListener('pointerup', up);
+    addEventListener('pointercancel', up);
   });
 }

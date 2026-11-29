@@ -13,7 +13,7 @@
     inset-inline-end: 0;
     height: 44px;
   }
-  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #title-bar > *,
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #title-bar > :not(.frame-rate-readout),
   body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #top-center-actions,
   body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #style-indicator {
     display: none;
@@ -26,6 +26,7 @@
   }
   body.argus-shell:not(.cockpit-mode):not(.mobile-shell) :is(#left-panel-stack, #right-context-rail) :is(.panel-header, .pp-header-row) {
     cursor: grab;
+    touch-action: none;
   }
   body.argus-dragging {
     user-select: none;
