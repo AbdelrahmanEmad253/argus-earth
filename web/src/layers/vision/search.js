@@ -18,6 +18,8 @@ const toFeatures = (results) =>
     },
   }));
 
+const when = (t) => (t || '').replace('T', ' ').replace(/:\d\dZ$/, 'Z');
+
 async function show(results, status, ui) {
   features = toFeatures(results);
   await layer.replaceFeatures(viewer, features);
@@ -25,16 +27,19 @@ async function show(results, status, ui) {
   ui.list.replaceChildren(
     ...results.map((r) => {
       const row = document.createElement('div');
-      row.style.cssText = 'display:flex;gap:8px;margin:6px 0;align-items:center';
+      row.className = 'argus-vs-card';
       if (r.image_url) {
         const img = document.createElement('img');
         img.src = API + r.image_url;
-        img.style.cssText = 'width:96px;height:72px;object-fit:cover;border-radius:4px';
+        img.alt = '';
         row.append(img);
       }
       const txt = document.createElement('div');
-      txt.textContent = `${r.name || r.camera_id} · ${r.score} · ${r.frame_time}`;
-      txt.style.fontSize = '12px';
+      const name = document.createElement('b');
+      name.textContent = (r.name || r.camera_id).trim();
+      const meta = document.createElement('span');
+      meta.textContent = `score ${r.score} · ${when(r.frame_time)}`;
+      txt.append(name, meta);
       row.append(txt);
       return row;
     }),
@@ -62,29 +67,69 @@ async function voiceSearch(text, ui) {
   if (body.reply) speechSynthesis.speak(new SpeechSynthesisUtterance(body.reply));
 }
 
+// Inline <style> (prefixed argus-vs-) so nothing leaks into the fork's selectors and :focus-visible works.
+const CSS = `
+.argus-vs{position:fixed;right:16px;bottom:210px;width:320px;z-index:50;box-sizing:border-box;
+  max-height:min(50vh,calc(100vh - 26vh - 230px));display:flex;flex-direction:column;
+  background:var(--glass-bg,rgba(14,14,24,.9));backdrop-filter:blur(12px);
+  border:1px solid var(--accent,#00d4ff);border-radius:8px;
+  font:12px var(--font-mono,monospace);color:#c5faff}
+.argus-vs button,.argus-vs input{all:unset;box-sizing:border-box;font:inherit;color:inherit}
+.argus-vs-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--accent,#00d4ff);cursor:pointer}
+.argus-vs-body{display:flex;flex-direction:column;min-height:0;padding:0 10px 10px}
+.argus-vs.argus-vs-closed .argus-vs-body{display:none}
+.argus-vs-row{display:flex;gap:6px}
+.argus-vs input{flex:1;min-width:0;padding:6px 8px;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.5);border-radius:4px;cursor:text}
+.argus-vs-btn{display:inline-block;padding:6px 10px;border:1px solid rgba(0,212,255,.5);border-radius:4px;cursor:pointer;text-align:center}
+.argus-vs-btn:hover{background:rgba(0,212,255,.15)}
+.argus-vs :focus-visible{outline:2px solid var(--accent,#00d4ff);outline-offset:1px}
+.argus-vs-status{margin:8px 0 4px;opacity:.8;min-height:1em}
+.argus-vs-list{overflow:auto;min-height:0}
+.argus-vs-card{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}
+.argus-vs-card img{width:88px;height:66px;object-fit:cover;border-radius:4px;flex:none}
+.argus-vs-card div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.argus-vs-card span{opacity:.65;font-size:11px}
+`;
+
 function buildPanel() {
+  const style = document.createElement('style');
+  style.textContent = CSS;
   const el = document.createElement('div');
-  el.style.cssText =
-    'position:fixed;left:16px;bottom:16px;width:340px;max-height:60vh;overflow:auto;z-index:50;' +
-    'padding:10px;background:rgba(8,16,28,.92);color:#cfe;border:1px solid #0cf;border-radius:8px;font:13px sans-serif';
+  el.className = 'argus-vs';
+  const head = document.createElement('button');
+  head.className = 'argus-vs-head';
+  head.setAttribute('aria-expanded', 'true');
+  head.innerHTML = '<span>Vision search</span><span>–</span>';
+  head.onclick = () => {
+    const closed = el.classList.toggle('argus-vs-closed');
+    head.setAttribute('aria-expanded', String(!closed));
+    head.lastChild.textContent = closed ? '+' : '–';
+  };
+  const body = document.createElement('div');
+  body.className = 'argus-vs-body';
   const input = document.createElement('input');
-  input.placeholder = 'Describe a scene: snowy road, fog, heavy traffic';
-  input.style.cssText = 'width:100%;box-sizing:border-box;padding:6px;margin-bottom:6px';
+  input.placeholder = 'snowy road, fog, heavy traffic';
   const status = document.createElement('div');
-  status.style.cssText = 'font-size:12px;margin:4px 0';
+  status.className = 'argus-vs-status';
   const list = document.createElement('div');
+  list.className = 'argus-vs-list ui-scroll';
   const ui = { status, list };
   const run = () => input.value.trim() && typedSearch(input.value.trim(), ui).catch(() => (status.textContent = 'API offline'));
+  const row = document.createElement('div');
+  row.className = 'argus-vs-row';
   const btn = document.createElement('button');
+  btn.className = 'argus-vs-btn';
   btn.textContent = 'Search';
   btn.onclick = run;
-  el.append(input, btn);
+  row.append(input, btn);
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (Rec) {
     // Chrome/Edge send the audio to their cloud speech service; typed search needs none of that.
     const mic = document.createElement('button');
+    mic.className = 'argus-vs-btn';
     mic.textContent = '🎤';
-    mic.style.marginLeft = '6px';
+    mic.setAttribute('aria-label', 'Voice search');
     mic.onclick = () => {
       const r = new Rec();
       r.lang = 'en-US';
@@ -93,9 +138,10 @@ function buildPanel() {
       r.onerror = () => (status.textContent = 'Microphone unavailable');
       r.start();
     };
-    el.append(mic);
+    row.append(mic);
   }
-  el.append(status, list);
+  body.append(row, status, list);
+  el.append(style, head, body);
   // The fork has global keyboard shortcuts; keep typing inside the panel.
   for (const t of ['keydown', 'keyup', 'keypress']) el.addEventListener(t, (e) => e.stopPropagation());
   input.addEventListener('keydown', (e) => e.key === 'Enter' && run());
