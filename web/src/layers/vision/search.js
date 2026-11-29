@@ -3,6 +3,7 @@
 import { createLocalGeoJsonLayer } from '../../data/localGeojsonCore.js';
 import { makeWindowDraggable } from '../../argus/layout.js';
 import { attachDataManager } from '../../argus/bridge.js';
+import { registerVisionCredits } from './credits.js';
 
 const API = '/argus';
 let features = [];
@@ -76,17 +77,18 @@ async function voiceSearch(text, ui) {
 
 // Inline <style> (prefixed argus-vs-) so nothing leaks into the fork's selectors and :focus-visible works.
 const CSS = `
-.argus-vs{position:fixed;left:64px;top:56px;width:320px;z-index:120;box-sizing:border-box;
+.argus-vs{position:fixed;right:16px;bottom:210px;width:320px;z-index:120;box-sizing:border-box;
   transform:translate(var(--argus-x,0px),var(--argus-y,0px));
   max-height:min(70vh,calc(100vh - 140px));display:flex;flex-direction:column;
   background:var(--glass-bg,rgba(14,14,24,.9));backdrop-filter:blur(12px);
   border:1px solid var(--accent,#00d4ff);border-radius:8px;
   font:12px var(--font-mono,monospace);color:#c5faff}
 :where(.argus-vs) :is(button,input){all:unset;box-sizing:border-box;font:inherit;color:inherit}
-.argus-vs-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;
+.argus-vs-head{touch-action:none;display:flex;justify-content:space-between;align-items:center;padding:8px 10px;
   letter-spacing:.18em;text-transform:uppercase;color:var(--accent,#00d4ff);cursor:pointer}
 .argus-vs-body{display:flex;flex-direction:column;min-height:0;padding:0 10px 10px}
 .argus-vs.argus-vs-closed .argus-vs-body{display:none}
+@media(min-width:721px){body.argus-shell:not(.cockpit-mode):not(.mobile-shell) .argus-vs{left:64px;top:56px;right:auto;bottom:auto}}
 .argus-vs-row{display:flex;gap:6px}
 .argus-vs input{flex:1;min-width:0;padding:6px 8px;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.5);border-radius:4px;cursor:text}
 .argus-vs-btn{display:inline-block;padding:6px 10px;border:1px solid rgba(0,212,255,.5);border-radius:4px;cursor:pointer;text-align:center}
@@ -182,6 +184,7 @@ export function createVisionSearchLayer(services) {
     attachDataManager,
     enable: async (v) => {
       viewer = v;
+      registerVisionCredits(v);
       panel ??= buildPanel();
       document.body.append(panel);
       return enable(v);

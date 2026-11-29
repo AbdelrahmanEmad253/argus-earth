@@ -24,7 +24,7 @@ export function standaloneConfig(
   // Argus Earth: keys live only in the repo-root .env. Take just the Cesium ion token from it
   // (the root file also holds server-side keys that this dev server must not pick up).
   const rootEnv = loadEnv(mode, fileURLToPath(new URL('../../../', import.meta.url)), '');
-  if (process.env.CESIUM_ION_TOKEN === undefined && rootEnv.CESIUM_ION_TOKEN) {
+  if (!process.env.CESIUM_ION_TOKEN && rootEnv.CESIUM_ION_TOKEN) {
     process.env.CESIUM_ION_TOKEN = rootEnv.CESIUM_ION_TOKEN;
   }
   const tools = standaloneVoiceTools();
@@ -42,7 +42,7 @@ export function standaloneConfig(
         config: () => ({
           server: {
             proxy: {
-              '/argus': {
+              '^/argus/': {
                 target: 'http://127.0.0.1:8000',
                 rewrite: (p) => p.replace(/^\/argus/, ''),
               },

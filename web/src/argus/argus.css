@@ -141,10 +141,10 @@
   }
 
   /* Required credits (Cesium ion, Esri) stay visible but small. Never hide them (creditAttribution.test). */
-  body.argus-shell:not(.mobile-shell) #cesium-credits {
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #cesium-credits {
     font-size: 10px;
   }
-  body.argus-shell:not(.mobile-shell) #cesium-credits img {
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #cesium-credits img {
     height: 16px;
     width: auto;
   }
@@ -184,12 +184,7 @@
     border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
   }
 
-  .argus-about-scrim {
-    position: fixed;
-    inset: 0;
-    z-index: 180;
-    display: grid;
-    place-items: center;
+  .argus-about::backdrop {
     background: rgba(0, 0, 0, 0.55);
   }
   .argus-about {

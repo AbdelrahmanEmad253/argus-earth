@@ -1,6 +1,7 @@
 // Argus Earth: camera points from public/vision/latest.json (contract/README.md), coloured by vehicle count.
 // Plain points layer for the Week 1 milestone; per-feature layers (density, weather...) replace it later.
 import { createLocalGeoJsonLayer } from '../../data/localGeojsonCore.js';
+import { registerVisionCredits } from './credits.js';
 
 const LATEST_URL = '/vision/latest.json';
 
@@ -30,7 +31,7 @@ async function loadFeatures({ signal }) {
 }
 
 export function createVisionCamerasLayer(services) {
-  return createLocalGeoJsonLayer(
+  const layer = createLocalGeoJsonLayer(
     {
       id: 'vision-cameras',
       name: 'Vision Cameras',
@@ -42,4 +43,12 @@ export function createVisionCamerasLayer(services) {
     },
     services,
   );
+  const { enable } = layer;
+  return {
+    ...layer,
+    enable: (v) => {
+      registerVisionCredits(v);
+      return enable(v);
+    },
+  };
 }

@@ -92,7 +92,11 @@ function beginDrag(e, el, key, { suppressClick = false } = {}) {
     if (moved) {
       save(state);
       // A header that is also a button must not toggle after a drag.
-      if (suppressClick) addEventListener('click', (c) => c.stopPropagation(), { capture: true, once: true });
+      if (suppressClick) {
+        const stop = (c) => c.stopPropagation();
+        addEventListener('click', stop, { capture: true, once: true });
+        setTimeout(() => removeEventListener('click', stop, true), 0);
+      }
     }
   };
   addEventListener('pointermove', move);

@@ -170,8 +170,11 @@ export function buildMenus(a) {
         layout('HUD layout: minimal', 'minimal'),
         {
           text: 'HUD flavour text',
-          run: () => document.body.classList.toggle('argus-hud-deco'),
-          checked: document.body.classList.contains('argus-hud-deco'),
+          run: () => {
+            bridge.hudDeco = !bridge.hudDeco;
+            document.body.classList.toggle('argus-hud-deco', bridge.hudDeco);
+          },
+          checked: bridge.hudDeco,
           tip: 'The classified-style banners and edge codes',
         },
         { text: 'Clean view (hide the interface)', run: () => a.display.act('toggleCleanView') },
