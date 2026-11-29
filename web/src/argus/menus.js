@@ -8,7 +8,6 @@ import { useLayerFinderStore } from '../ui/stores/layerFinder.js';
 import { useDisplayStore } from '../ui/stores/display.js';
 import { useStoriesStore } from '../ui/stores/stories.js';
 import { useProviderSettingsStore } from '../ui/stores/providerSettings.js';
-import { FIRST_RUN_STORAGE_KEY, FIRST_RUN_SESSION_KEY } from '../firstRunExperience.js';
 import { resetLayout } from './layout.js';
 import { bridge } from './bridge.js';
 
@@ -124,19 +123,12 @@ export function buildMenus(a) {
     },
     {
       text: 'Weather',
-      items: [
-        { text: 'Weather layers', run: a.layers('Weather') },
-        panel('Weather panel', 'weather-panel'),
-      ],
+      items: [{ text: 'Weather layers', run: a.layers('Weather') }],
     },
     {
       text: 'Cameras',
       items: [
-        panel('CCTV viewer', 'cctv-panel'),
         { text: 'Camera layers', run: a.layers('Cameras') },
-        SEP,
-        panel('Street level', 'street-level-panel'),
-        panel('Recent imagery', 'recent-imagery-panel'),
         { text: 'Licence-plate reader sites', run: a.pickLayers(['alpr-cameras']) },
       ],
     },
@@ -186,9 +178,6 @@ export function buildMenus(a) {
         panel('Utilities', 'utilities-panel'),
         { text: 'Draw on the globe', run: () => a.display.act('toggleDraw'), checked: Boolean(a.display.draw?.active) },
         panel('Locations', 'location-bar'),
-        panel('Context and contacts', 'global-context-panel'),
-        panel('News', 'news-panel'),
-        panel('Space missions', 'space-missions-panel'),
         SEP,
         { text: 'Copy share link', run: a.globe('share') },
       ],
@@ -215,15 +204,7 @@ export function buildMenus(a) {
         },
         {
           text: 'Show the welcome again',
-          run: () => {
-            try {
-              localStorage.removeItem(FIRST_RUN_STORAGE_KEY);
-              sessionStorage.removeItem(FIRST_RUN_SESSION_KEY);
-            } catch {
-              // storage blocked: the welcome shows as before
-            }
-            location.reload();
-          },
+          run: () => (bridge.welcome = true),
         },
         SEP,
         { text: 'Reset panel positions', run: resetLayout },

@@ -35,7 +35,8 @@
 
   /* Clean screen: the fork's closed panel lists and chips are opened from the menus instead. */
   body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #left-panel-stack:not(:has(> [data-panel-id]:not(.collapsed))),
-  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #right-context-rail:not(:has(> [data-panel-id]:not(.collapsed))),
+  /* The right rail (Context, CCTV, Street level, ...) is the fork's own; Argus has no use for it. */
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #right-context-rail,
   body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #key-setup-chip {
     visibility: hidden;
     pointer-events: none;
@@ -188,6 +189,7 @@
     background: rgba(0, 0, 0, 0.55);
   }
   .argus-about {
+    margin: auto; /* the fork's global reset removes the dialog's auto margin */
     width: min(560px, calc(100vw - 32px));
     max-height: calc(100vh - 64px);
     overflow: auto;
@@ -230,7 +232,7 @@
   .argus-about .link {
     color: var(--accent, #00d4ff);
   }
-  .argus-about button {
+  :where(.argus-about) button {
     all: unset;
     cursor: pointer;
   }
@@ -243,5 +245,22 @@
   }
   .argus-about :focus-visible {
     outline: 2px solid var(--accent, #00d4ff);
+  }
+  .argus-welcome-never {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 14px;
+    cursor: pointer;
+  }
+  .argus-welcome-go {
+    padding: 8px 18px;
+    border: 1px solid var(--accent, #00d4ff);
+    border-radius: 6px;
+    color: var(--accent, #00d4ff);
+    font-weight: 600;
+  }
+  .argus-welcome-go:hover {
+    background: var(--accent-dim, rgba(0, 212, 255, 0.15));
   }
 }

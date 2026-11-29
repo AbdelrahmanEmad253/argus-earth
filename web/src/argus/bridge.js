@@ -2,7 +2,9 @@
 // (layer.attachDataManager); the vision layers pass it on here.
 import { markRaw, reactive } from 'vue';
 
-export const bridge = reactive({ dm: null, tick: 0, about: false, hudDeco: false });
+export const WELCOME_KEY = 'argus.welcome.v1';
+
+export const bridge = reactive({ dm: null, tick: 0, about: false, hudDeco: false, welcome: false });
 
 export function attachDataManager(dm) {
   if (!dm) return;

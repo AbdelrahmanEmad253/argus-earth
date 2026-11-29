@@ -49,6 +49,10 @@ def export():
             time.sleep(0.5)
     else:
         OUT.write_text(tmp.read_text())  # ponytail: non-atomic fallback; readers may rarely see a partial file
+    dist = ROOT / "web" / "dist"
+    if dist.exists():  # the built app (vite preview) serves dist/, not public/
+        (dist / "vision").mkdir(exist_ok=True)
+        (dist / "vision" / OUT.name).write_text(OUT.read_text())
     return len(doc["cameras"])
 
 

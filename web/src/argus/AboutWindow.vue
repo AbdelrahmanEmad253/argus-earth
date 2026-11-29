@@ -42,7 +42,7 @@ const attribution = () => {
       <h3>Software</h3>
       <ul>
         <li>CesiumJS (Apache-2.0), Vue and Pinia (MIT), DuckDB (MIT), OpenCLIP (MIT), Groq API for the voice agent.</li>
-        <li>Ultralytics YOLO11 (AGPL-3.0) counts vehicles. The vision service is distributed under AGPL-3.0 terms and the full source is public:
+        <li>Ultralytics YOLO11 (AGPL-3.0) counts vehicles, so the full source of this project is public (see NOTICE.md):
           <a href="https://github.com/AbdelrahmanEmad253/argus-earth" target="_blank" rel="noopener">github.com/AbdelrahmanEmad253/argus-earth</a>.</li>
         <li>Fonts: Fraunces, Inter, JetBrains Mono and Noto Sans Arabic/Hebrew (SIL OFL); Material Symbols (Apache-2.0).</li>
       </ul>
