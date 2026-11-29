@@ -10,6 +10,7 @@ import { useStoriesStore } from '../ui/stores/stories.js';
 import { useProviderSettingsStore } from '../ui/stores/providerSettings.js';
 import { FIRST_RUN_STORAGE_KEY, FIRST_RUN_SESSION_KEY } from '../firstRunExperience.js';
 import { resetLayout } from './layout.js';
+import { bridge } from './bridge.js';
 
 const SEP = { sep: true };
 
@@ -64,6 +65,16 @@ export function useArgusActions() {
 }
 
 export function buildMenus(a) {
+  void bridge.tick; // re-run when a layer switches
+  const layerItem = (text, id) => {
+    const on = Boolean(bridge.dm?.isEnabled(id));
+    return {
+      text,
+      checked: on,
+      disabled: !bridge.dm,
+      run: () => bridge.dm?.setEnabled(id, !on, { origin: 'user' }),
+    };
+  };
   const panel = (text, id, extra = {}) => ({
     text,
     run: a.togglePanel(id),
@@ -117,6 +128,13 @@ export function buildMenus(a) {
         panel('Street level', 'street-level-panel'),
         panel('Recent imagery', 'recent-imagery-panel'),
         { text: 'Licence-plate reader sites', run: a.pickLayers(['alpr-cameras']) },
+      ],
+    },
+    {
+      text: 'Vision',
+      items: [
+        layerItem('Search camera frames', 'vision-search'),
+        layerItem('Vision cameras', 'vision-cameras'),
       ],
     },
     {
@@ -208,6 +226,7 @@ export function buildToolbar(a) {
     { icon: 'navigation', tip: 'North up', run: a.globe('northUp') },
     { sep: true },
     { icon: 'draw', tip: 'Draw on the globe', run: () => a.display.act('toggleDraw') },
+    { icon: 'travel_explore', tip: 'Search camera frames', run: () => bridge.dm?.setEnabled('vision-search', !bridge.dm.isEnabled('vision-search'), { origin: 'user' }) },
     { icon: 'location_on', tip: 'Locations', run: a.togglePanel('location-bar') },
     { icon: 'layers', tip: 'Data layers', run: a.togglePanel('data-panel') },
     { icon: 'layers_clear', tip: 'Turn off all selected layers', run: a.globe('clear') },

@@ -60,12 +60,53 @@ function settle(key) {
 }
 
 export function resetLayout() {
+  for (const key of Object.keys(state)) delete state[key];
   for (const key of Object.keys(STACKS)) {
-    delete state[key];
     const el = document.querySelector(STACKS[key]);
     if (el) apply(el, key);
   }
+  windows.forEach((el, key) => apply(el, key));
   save(state);
+}
+
+// Start dragging `el` (stored under `key`) from a pointerdown. Returns nothing; a drag under 4px is a click.
+function beginDrag(e, el, key, { suppressClick = false } = {}) {
+  if (getComputedStyle(el).transform === 'none') return;
+  const start = { x: e.clientX, y: e.clientY, off: { ...(state[key] ?? { x: 0, y: 0 }) } };
+  const base = baseRect(el, key);
+  let moved = false;
+  const move = (ev) => {
+    const dx = ev.clientX - start.x;
+    const dy = ev.clientY - start.y;
+    if (!moved && Math.hypot(dx, dy) < 4) return;
+    moved = true;
+    document.body.classList.add('argus-dragging');
+    state[key] = clampOffset({ x: start.off.x + dx, y: start.off.y + dy }, base, innerWidth, innerHeight);
+    apply(el, key);
+  };
+  const up = () => {
+    removeEventListener('pointermove', move);
+    removeEventListener('pointerup', up);
+    removeEventListener('pointercancel', up);
+    document.body.classList.remove('argus-dragging');
+    if (moved) {
+      save(state);
+      // A header that is also a button must not toggle after a drag.
+      if (suppressClick) addEventListener('click', (c) => c.stopPropagation(), { capture: true, once: true });
+    }
+  };
+  addEventListener('pointermove', move);
+  addEventListener('pointerup', up);
+  addEventListener('pointercancel', up);
+}
+
+const windows = new Map(); // key -> element, for resize clamping
+
+/** Make a floating window draggable by its header; its offset is remembered under `key`. */
+export function makeWindowDraggable(el, handle, key) {
+  windows.set(key, el);
+  apply(el, key);
+  handle.addEventListener('pointerdown', (e) => e.button === 0 && beginDrag(e, el, key, { suppressClick: true }));
 }
 
 export function installStackDragging() {
@@ -74,37 +115,20 @@ export function installStackDragging() {
     if (el) apply(el, key);
     settle(key);
   }
-  addEventListener('resize', () => Object.keys(STACKS).forEach(settle));
+  addEventListener('resize', () => {
+    Object.keys(STACKS).forEach(settle);
+    windows.forEach((el, key) => {
+      if (!el.isConnected || !state[key] || getComputedStyle(el).transform === 'none') return;
+      state[key] = clampOffset(state[key], baseRect(el, key), innerWidth, innerHeight);
+      apply(el, key);
+    });
+  });
 
   document.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || !e.target.closest) return;
     const handle = e.target.closest(HANDLE);
     if (!handle || e.target.closest(SKIP)) return;
     const key = Object.keys(STACKS).find((k) => handle.closest(STACKS[k]));
-    if (!key) return;
-    const el = document.querySelector(STACKS[key]);
-    if (getComputedStyle(el).transform === 'none') return;
-    const start = { x: e.clientX, y: e.clientY, off: { ...(state[key] ?? { x: 0, y: 0 }) } };
-    const base = baseRect(el, key);
-    let moved = false;
-    const move = (ev) => {
-      const dx = ev.clientX - start.x;
-      const dy = ev.clientY - start.y;
-      if (!moved && Math.hypot(dx, dy) < 4) return; // a click on the header, not a drag
-      moved = true;
-      document.body.classList.add('argus-dragging');
-      state[key] = clampOffset({ x: start.off.x + dx, y: start.off.y + dy }, base, innerWidth, innerHeight);
-      apply(el, key);
-    };
-    const up = () => {
-      removeEventListener('pointermove', move);
-      removeEventListener('pointerup', up);
-      removeEventListener('pointercancel', up);
-      document.body.classList.remove('argus-dragging');
-      if (moved) save(state);
-    };
-    addEventListener('pointermove', move);
-    addEventListener('pointerup', up);
-    addEventListener('pointercancel', up);
+    if (key) beginDrag(e, document.querySelector(STACKS[key]), key);
   });
 }

@@ -1,6 +1,8 @@
 // Argus Earth: search camera frames by description (typed or spoken). Talks to the local Python API through
 // the /argus proxy; the Groq key never reaches the browser. Scene-level search only: no person search.
 import { createLocalGeoJsonLayer } from '../../data/localGeojsonCore.js';
+import { makeWindowDraggable } from '../../argus/layout.js';
+import { attachDataManager } from '../../argus/bridge.js';
 
 const API = '/argus';
 let features = [];
@@ -74,12 +76,13 @@ async function voiceSearch(text, ui) {
 
 // Inline <style> (prefixed argus-vs-) so nothing leaks into the fork's selectors and :focus-visible works.
 const CSS = `
-.argus-vs{position:fixed;right:16px;bottom:210px;width:320px;z-index:50;box-sizing:border-box;
-  max-height:min(50vh,calc(100vh - 26vh - 230px));display:flex;flex-direction:column;
+.argus-vs{position:fixed;left:64px;top:56px;width:320px;z-index:120;box-sizing:border-box;
+  transform:translate(var(--argus-x,0px),var(--argus-y,0px));
+  max-height:min(70vh,calc(100vh - 140px));display:flex;flex-direction:column;
   background:var(--glass-bg,rgba(14,14,24,.9));backdrop-filter:blur(12px);
   border:1px solid var(--accent,#00d4ff);border-radius:8px;
   font:12px var(--font-mono,monospace);color:#c5faff}
-.argus-vs button,.argus-vs input{all:unset;box-sizing:border-box;font:inherit;color:inherit}
+:where(.argus-vs) :is(button,input){all:unset;box-sizing:border-box;font:inherit;color:inherit}
 .argus-vs-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;
   letter-spacing:.18em;text-transform:uppercase;color:var(--accent,#00d4ff);cursor:pointer}
 .argus-vs-body{display:flex;flex-direction:column;min-height:0;padding:0 10px 10px}
@@ -154,6 +157,7 @@ function buildPanel() {
   }
   body.append(row, status, list);
   el.append(style, head, body);
+  makeWindowDraggable(el, head, 'search');
   // The fork has global keyboard shortcuts; keep typing inside the panel.
   for (const t of ['keydown', 'keyup', 'keypress']) el.addEventListener(t, (e) => e.stopPropagation());
   input.addEventListener('keydown', (e) => e.key === 'Enter' && run());
@@ -175,6 +179,7 @@ export function createVisionSearchLayer(services) {
   const { enable, disable } = layer;
   return {
     ...layer,
+    attachDataManager,
     enable: async (v) => {
       viewer = v;
       panel ??= buildPanel();
