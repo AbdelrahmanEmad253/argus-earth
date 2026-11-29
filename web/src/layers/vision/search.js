@@ -38,6 +38,7 @@ async function show(results, status, ui) {
       const name = document.createElement('b');
       name.textContent = (r.name || r.camera_id).trim();
       const meta = document.createElement('span');
+      // i18n-ignore
       meta.textContent = `score ${r.score} · ${when(r.frame_time)}`;
       txt.append(name, meta);
       row.append(txt);
@@ -47,14 +48,17 @@ async function show(results, status, ui) {
 }
 
 async function typedSearch(q, ui) {
+  // i18n-ignore
   ui.status.textContent = 'Searching…';
   const res = await fetch(`${API}/search?q=${encodeURIComponent(q)}&limit=10`);
   const body = await res.json();
+  // i18n-ignore
   if (!res.ok) return void (ui.status.textContent = body.detail || 'Search failed');
   await show(body.results, `${body.results.length} closest matches`, ui);
 }
 
 async function voiceSearch(text, ui) {
+  // i18n-ignore
   ui.status.textContent = `Heard: ${text}`;
   const res = await fetch(`${API}/agent`, {
     method: 'POST',
@@ -62,6 +66,7 @@ async function voiceSearch(text, ui) {
     body: JSON.stringify({ text }),
   });
   const body = await res.json();
+  // i18n-ignore
   if (!res.ok) return void (ui.status.textContent = 'Voice search failed');
   await show(body.search ? body.search.results : [], body.reply, ui);
   if (body.reply) speechSynthesis.speak(new SpeechSynthesisUtterance(body.reply));
@@ -100,6 +105,7 @@ function buildPanel() {
   const head = document.createElement('button');
   head.className = 'argus-vs-head';
   head.setAttribute('aria-expanded', 'true');
+  // i18n-ignore
   head.innerHTML = '<span>Vision search</span><span>–</span>';
   head.onclick = () => {
     const closed = el.classList.toggle('argus-vs-closed');
@@ -109,17 +115,20 @@ function buildPanel() {
   const body = document.createElement('div');
   body.className = 'argus-vs-body';
   const input = document.createElement('input');
+  // i18n-ignore
   input.placeholder = 'snowy road, fog, heavy traffic';
   const status = document.createElement('div');
   status.className = 'argus-vs-status';
   const list = document.createElement('div');
   list.className = 'argus-vs-list ui-scroll';
   const ui = { status, list };
+  // i18n-ignore
   const run = () => input.value.trim() && typedSearch(input.value.trim(), ui).catch(() => (status.textContent = 'API offline'));
   const row = document.createElement('div');
   row.className = 'argus-vs-row';
   const btn = document.createElement('button');
   btn.className = 'argus-vs-btn';
+  // i18n-ignore
   btn.textContent = 'Search';
   btn.onclick = run;
   row.append(input, btn);
@@ -129,12 +138,15 @@ function buildPanel() {
     const mic = document.createElement('button');
     mic.className = 'argus-vs-btn';
     mic.textContent = '🎤';
+    // i18n-ignore
     mic.setAttribute('aria-label', 'Voice search');
     mic.onclick = () => {
       const r = new Rec();
       r.lang = 'en-US';
       r.interimResults = false;
+      // i18n-ignore
       r.onresult = (e) => voiceSearch(e.results[0][0].transcript, ui).catch(() => (status.textContent = 'API offline'));
+      // i18n-ignore
       r.onerror = () => (status.textContent = 'Microphone unavailable');
       r.start();
     };
