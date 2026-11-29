@@ -73,7 +73,8 @@
     outline-offset: 1px;
   }
   .argus-brand {
-    font-size: 20px;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 22px;
     letter-spacing: 0.02em;
     padding: 0 4px;
   }
@@ -137,6 +138,15 @@
     height: 1px;
     margin: 4px 0;
     background: var(--glass-border, rgba(255, 255, 255, 0.12));
+  }
+
+  /* Required credits (Cesium ion, Esri) stay visible but small. Never hide them (creditAttribution.test). */
+  body.argus-shell:not(.mobile-shell) #cesium-credits {
+    font-size: 10px;
+  }
+  body.argus-shell:not(.mobile-shell) #cesium-credits img {
+    height: 16px;
+    width: auto;
   }
 
   #argus-toolbar {
