@@ -32,6 +32,18 @@
     cursor: grabbing;
   }
 
+  /* Clean screen: the fork's closed panel lists and chips are opened from the menus instead. */
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #left-panel-stack:not(:has(> [data-panel-id]:not(.collapsed))),
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #right-context-rail:not(:has(> [data-panel-id]:not(.collapsed))),
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #key-setup-chip {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  /* Spy-film flavour text of the HUD; View > HUD flavour text brings it back. */
+  body.argus-shell:not(.argus-hud-deco):not(.cockpit-mode):not(.mobile-shell) :is(.hud-classification, .hud-system, .hud-orbital, .hud-edge) {
+    display: none;
+  }
+
   #argus-topbar {
     position: fixed;
     top: 0;
