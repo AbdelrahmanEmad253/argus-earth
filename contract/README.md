@@ -1,4 +1,4 @@
-# Data contract (DRAFT v1: review before building on it)
+# Data contract (v1, Rowaina has seen the plan)
 
 Both sides code against this folder. Python writes these formats, the JavaScript globe layers read them.
 Nobody changes a format without telling the other person and updating `contract/`.
