@@ -177,7 +177,7 @@ export async function createApplicationScene({
   // The HUD corners above the line clear it when it wraps.
   defer(trackCreditLineHeight(document));
   loaderStatus.textContent =
-    googleApiKey || googleTokens || cesiumToken
+    googleApiKey || googleTokens
       ? t('Loading Google 3D Tiles...')
       : t('Loading the keyless globe...');
   // The map stacks, and the photoreal base among them, switch through the
@@ -186,7 +186,8 @@ export async function createApplicationScene({
   const photoreal = (await engine.loadPhotoreal?.(viewer, {
     googleApiKey,
     googleTokens,
-    cesiumToken,
+    // Argus: no Google 3D through ion, so the ion token adds Bing imagery but the globe starts on Esri.
+    cesiumToken: '',
   })) ?? { tileset: null, route: 'none', errors: [] };
   const tileset = photoreal.tileset;
   // A provider can finish after cancellation; retain ownership of its result.

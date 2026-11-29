@@ -21,6 +21,12 @@ export function standaloneConfig(
   for (const [key, value] of Object.entries(loaded)) {
     if (process.env[key] === undefined) process.env[key] = value;
   }
+  // Argus Earth: keys live only in the repo-root .env. Take just the Cesium ion token from it
+  // (the root file also holds server-side keys that this dev server must not pick up).
+  const rootEnv = loadEnv(mode, fileURLToPath(new URL('../../../', import.meta.url)), '');
+  if (process.env.CESIUM_ION_TOKEN === undefined && rootEnv.CESIUM_ION_TOKEN) {
+    process.env.CESIUM_ION_TOKEN = rootEnv.CESIUM_ION_TOKEN;
+  }
   const tools = standaloneVoiceTools();
   return createBrowserViteConfig({
     plugins: [

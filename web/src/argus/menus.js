@@ -88,6 +88,16 @@ export function buildMenus(a) {
     run: () => a.display.act('setStyle', name),
     checked: (a.display.style?.name ?? 'normal') === name,
   });
+  // One basemap at a time (the fork's map stacks). Google 3D is not offered.
+  const basemaps = (a.display.mapSource?.chips ?? [])
+    .filter((c) => c.id !== 'photoreal')
+    .map((c) => ({
+      text: `Basemap: ${c.label}`,
+      checked: c.active,
+      disabled: !c.available,
+      tip: c.available ? undefined : c.unavailableHint,
+      run: () => a.display.mapSourceControls?.select(c.id).catch(() => {}),
+    }));
   const layout = (text, variant) => ({
     text,
     run: () => a.display.act('setHudLayout', variant),
@@ -140,6 +150,7 @@ export function buildMenus(a) {
     {
       text: 'View',
       items: [
+        ...(basemaps.length ? [...basemaps, SEP] : []),
         style('Normal', 'normal'),
         style('CRT', 'retro'),
         style('Night vision', 'surveillance'),
