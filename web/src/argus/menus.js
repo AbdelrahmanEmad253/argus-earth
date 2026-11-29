@@ -224,6 +224,7 @@ export function buildMenus(a) {
         },
         SEP,
         { text: 'Reset panel positions', run: resetLayout },
+        { text: 'About Argus Earth', run: () => (bridge.about = true) },
       ],
     },
   ];

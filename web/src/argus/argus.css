@@ -183,4 +183,70 @@
     border: 0;
     border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
   }
+
+  .argus-about-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 180;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.55);
+  }
+  .argus-about {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100vh - 64px);
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 18px 22px;
+    background: var(--glass-strong, rgba(14, 14, 24, 0.96));
+    border: 1px solid var(--accent, #00d4ff);
+    border-radius: 10px;
+    font: 13px/1.5 var(--font-sans, sans-serif);
+    color: var(--text-primary, #e8f6ff);
+  }
+  .argus-about header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .argus-about h2 {
+    margin: 0;
+    font: 600 26px 'Fraunces', Georgia, serif;
+  }
+  .argus-about h2 .e {
+    font-weight: 300;
+    color: var(--accent, #00d4ff);
+  }
+  .argus-about h3 {
+    margin: 16px 0 4px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent, #00d4ff);
+  }
+  .argus-about p,
+  .argus-about ul {
+    margin: 4px 0;
+  }
+  .argus-about ul {
+    padding-inline-start: 18px;
+  }
+  .argus-about a,
+  .argus-about .link {
+    color: var(--accent, #00d4ff);
+  }
+  .argus-about button {
+    all: unset;
+    cursor: pointer;
+  }
+  .argus-about header button {
+    font-size: 22px;
+    padding: 0 8px;
+  }
+  .argus-about .link {
+    text-decoration: underline;
+  }
+  .argus-about :focus-visible {
+    outline: 2px solid var(--accent, #00d4ff);
+  }
 }
