@@ -4,6 +4,7 @@ import { createApp } from 'vue';
 import { applicationPinia } from '../ui/vueRuntime.js';
 import { applicationI18n } from '../ui/i18n.js';
 import ArgusShell from './ArgusShell.vue';
+import { installStackDragging } from './layout.js';
 import './argus.css';
 
 export function mountArgusShell() {
@@ -12,4 +13,6 @@ export function mountArgusShell() {
   host.id = 'argus-shell';
   document.body.append(host);
   createApp(ArgusShell).use(applicationPinia()).use(applicationI18n()).mount(host);
+  // The fork's stacks exist once the page markup is parsed; this script runs after it.
+  installStackDragging();
 }

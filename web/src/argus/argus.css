@@ -19,6 +19,19 @@
     display: none;
   }
 
+  /* Draggable stacks: offsets come from layout.js. Transform only: the fork's engine owns top/left/bottom. */
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #left-panel-stack,
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #right-context-rail {
+    transform: translate(var(--argus-x, 0px), var(--argus-y, 0px));
+  }
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) :is(#left-panel-stack, #right-context-rail) :is(.panel-header, .pp-header-row) {
+    cursor: grab;
+  }
+  body.argus-dragging {
+    user-select: none;
+    cursor: grabbing;
+  }
+
   #argus-topbar {
     position: fixed;
     top: 0;
