@@ -1,10 +1,12 @@
 <script setup>
+import { computed } from 'vue';
 import { useArgusActions, buildMenus, buildToolbar } from './menus.js';
 import TopBar from './TopBar.vue';
 import Toolbar from './Toolbar.vue';
 
 const actions = useArgusActions();
-const menus = buildMenus(actions);
+// A computed, so ticks and enabled states follow the fork's stores.
+const menus = computed(() => buildMenus(actions));
 const tools = buildToolbar(actions);
 </script>
 

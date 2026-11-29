@@ -1,23 +1,193 @@
 // Menu model for the top bar. Items use `text`/`tip` (not label/title) so the i18n scanner leaves them alone.
-// An item is { text, run?, checked?, disabled?, tip?, sep? }.
+// An item is { text, run?, checked?, disabled?, tip?, sep? }. Every original feature of the fork is reachable
+// from here; nothing is removed, the menus only open the fork's own panels through its stores.
 import { useGlobeActionsStore } from '../ui/stores/globeActions.js';
 import { usePanelChromeStore } from '../ui/stores/panelChrome.js';
+import { usePanelStore } from '../ui/stores/panels.js';
+import { useLayerFinderStore } from '../ui/stores/layerFinder.js';
+import { useDisplayStore } from '../ui/stores/display.js';
+import { useStoriesStore } from '../ui/stores/stories.js';
+import { useProviderSettingsStore } from '../ui/stores/providerSettings.js';
+import { FIRST_RUN_STORAGE_KEY, FIRST_RUN_SESSION_KEY } from '../firstRunExperience.js';
+import { resetLayout } from './layout.js';
+
+const SEP = { sep: true };
 
 export function useArgusActions() {
   const globe = useGlobeActionsStore();
   const chrome = usePanelChromeStore();
+  const panels = usePanelStore();
+  const finder = useLayerFinderStore();
+  const display = useDisplayStore();
+  const stories = useStoriesStore();
+  const keys = useProviderSettingsStore();
+
+  const isOpen = (id) => chrome.panels[id]?.collapsed === false;
+  // Dock trays (visual presets, locations) are not in the side stacks: treat them as always offered.
+  const offered = (id) => {
+    const p = [...panels.sides.left, ...panels.sides.right].find((x) => x.id === id);
+    return p ? p.available : true;
+  };
+  const open = (id) => {
+    if (!isOpen(id)) chrome.act('toggle', id);
+  };
+  const category = (re) => finder.categories.find((c) => re.test(c.label))?.key;
+
   return {
     globe: (name) => () => globe.act(name),
-    // Open a fork panel, or close it if it is already open.
-    panel: (id) => () => chrome.act('toggle', id),
+    togglePanel: (id) => () => chrome.act('toggle', id),
+    isOpen,
+    offered,
+    display,
+    stories,
+    keys,
+    finder,
+    // Open the layer list, filtered to a category (or everything).
+    layers: (re) => () => {
+      open('data-panel');
+      if (!re) return finder.clearAll();
+      const key = category(re);
+      finder.clearAll();
+      if (key) finder.select({ category: key });
+    },
+    layersOn: () => {
+      open('data-panel');
+      finder.clearAll();
+      finder.select({ show: 'on' });
+    },
+    pickLayers: (ids) => () => {
+      open('data-panel');
+      finder.pick(ids);
+    },
   };
 }
 
 export function buildMenus(a) {
+  const panel = (text, id, extra = {}) => ({
+    text,
+    run: a.togglePanel(id),
+    checked: a.offered(id) && a.isOpen(id),
+    disabled: !a.offered(id),
+    ...extra,
+  });
+  const style = (text, name) => ({
+    text,
+    run: () => a.display.act('setStyle', name),
+    checked: (a.display.style?.name ?? 'normal') === name,
+  });
+  const layout = (text, variant) => ({
+    text,
+    run: () => a.display.act('setHudLayout', variant),
+    checked: (a.display.view?.hud?.variant ?? 'tactical') === variant,
+  });
+
+  const categoryItems = a.finder.categories.map((c) => ({
+    text: c.label,
+    run: () => {
+      a.layers()();
+      a.finder.select({ category: c.key });
+    },
+  }));
+
   return [
     {
+      text: 'Layers',
+      items: [
+        { text: 'All data layers', run: a.layers() },
+        { text: 'Only layers that are on', run: a.layersOn },
+        { text: 'Turn off all layers', run: a.globe('clear') },
+        ...(categoryItems.length ? [SEP, ...categoryItems] : []),
+      ],
+    },
+    {
+      text: 'Weather',
+      items: [
+        { text: 'Weather layers', run: a.layers(/weather/i) },
+        panel('Weather panel', 'weather-panel', { tip: 'Turn on a weather layer first' }),
+      ],
+    },
+    {
+      text: 'Cameras',
+      items: [
+        panel('CCTV viewer', 'cctv-panel'),
+        { text: 'Camera layers', run: a.layers(/camera/i) },
+        SEP,
+        panel('Street level', 'street-level-panel'),
+        panel('Recent imagery', 'recent-imagery-panel'),
+        { text: 'Licence-plate reader sites', run: a.pickLayers(['alpr-cameras']) },
+      ],
+    },
+    {
+      text: 'View',
+      items: [
+        style('Normal', 'normal'),
+        style('CRT', 'retro'),
+        style('Night vision', 'surveillance'),
+        style('FLIR thermal', 'thermal'),
+        style('Anime', 'anime'),
+        style('Noir', 'noir'),
+        SEP,
+        panel('Visual settings', 'pp-toggles'),
+        panel('Visual presets tray', 'control-panel'),
+        SEP,
+        {
+          text: 'HUD',
+          run: () => a.display.act('toggleHud'),
+          checked: Boolean(a.display.view?.hud?.visible),
+        },
+        layout('HUD layout: tactical', 'tactical'),
+        layout('HUD layout: minimal', 'minimal'),
+        { text: 'Clean view (hide the interface)', run: () => a.display.act('toggleCleanView') },
+      ],
+    },
+    {
       text: 'Tools',
-      items: [{ text: 'Copy share link', run: a.globe('share') }],
+      items: [
+        panel('Utilities', 'utilities-panel'),
+        { text: 'Draw on the globe', run: () => a.display.act('toggleDraw'), checked: Boolean(a.display.draw?.active) },
+        panel('Locations', 'location-bar'),
+        panel('Context and contacts', 'global-context-panel'),
+        panel('News', 'news-panel'),
+        panel('Space missions', 'space-missions-panel'),
+        SEP,
+        { text: 'Copy share link', run: a.globe('share') },
+      ],
+    },
+    {
+      text: 'Stories',
+      items: [
+        { text: 'Browse stories', run: () => a.stories.controller?.open() },
+        panel('Scene authoring', 'scene-panel'),
+      ],
+    },
+    {
+      text: 'Help',
+      items: [
+        {
+          text: 'Provider keys',
+          run: () => a.keys.controls?.open?.(),
+          disabled: !a.keys.controls,
+          tip: 'Only available on the dev server',
+        },
+        {
+          text: 'Data attribution',
+          run: () => document.querySelector('#cesium-credits .cesium-credit-expand-link')?.click(),
+        },
+        {
+          text: 'Show the welcome again',
+          run: () => {
+            try {
+              localStorage.removeItem(FIRST_RUN_STORAGE_KEY);
+              sessionStorage.removeItem(FIRST_RUN_SESSION_KEY);
+            } catch {
+              // storage blocked: the welcome shows as before
+            }
+            location.reload();
+          },
+        },
+        SEP,
+        { text: 'Reset panel positions', run: resetLayout },
+      ],
     },
   ];
 }
@@ -29,8 +199,8 @@ export function buildToolbar(a) {
     { icon: 'view_in_ar', tip: 'Tilt or straighten the map', run: a.globe('tilt') },
     { icon: 'navigation', tip: 'North up', run: a.globe('northUp') },
     { sep: true },
-    { icon: 'location_on', tip: 'Locations', run: a.panel('location-bar') },
-    { icon: 'layers', tip: 'Data layers', run: a.panel('data-panel') },
+    { icon: 'location_on', tip: 'Locations', run: a.togglePanel('location-bar') },
+    { icon: 'layers', tip: 'Data layers', run: a.togglePanel('data-panel') },
     { icon: 'layers_clear', tip: 'Turn off all selected layers', run: a.globe('clear') },
   ];
 }
