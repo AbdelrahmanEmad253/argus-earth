@@ -1,0 +1,150 @@
+/* Argus Earth shell. Scoped to desktop so phone, cockpit, clean view, stories and playback keep upstream behaviour. */
+#argus-shell {
+  display: none;
+}
+@media (min-width: 721px) {
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell):not(.ui-clean-view):not(.recording-mode):not(.stories-mode):not(.scene-playback-mode) #argus-shell {
+    display: block;
+  }
+  /* Keep #title-bar as an invisible full-width bar the height of ours: the fork's stacks stop below it. */
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #title-bar {
+    top: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    height: 44px;
+  }
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #title-bar > *,
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #top-center-actions,
+  body.argus-shell:not(.cockpit-mode):not(.mobile-shell) #style-indicator {
+    display: none;
+  }
+
+  #argus-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 44px;
+    z-index: 165;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 14px;
+    background: var(--glass-bg, rgba(12, 12, 20, 0.72));
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+    font: 13px var(--font-sans, sans-serif);
+    color: var(--text-primary, #e8f6ff);
+  }
+  #argus-topbar button,
+  #argus-toolbar button {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+  #argus-topbar :focus-visible,
+  #argus-toolbar :focus-visible {
+    outline: 2px solid var(--accent, #00d4ff);
+    outline-offset: 1px;
+  }
+  .argus-brand {
+    font-size: 20px;
+    letter-spacing: 0.02em;
+    padding: 0 4px;
+  }
+  .argus-brand-a {
+    font-weight: 600;
+  }
+  .argus-brand-e {
+    font-weight: 300;
+    color: var(--accent, #00d4ff);
+    margin-inline-start: 6px;
+  }
+  .argus-menus {
+    display: flex;
+    gap: 2px;
+  }
+  .argus-menu {
+    position: relative;
+  }
+  .argus-menu > button {
+    padding: 6px 12px;
+    border-radius: 4px;
+  }
+  .argus-menu > button:hover,
+  .argus-menu > button[aria-expanded='true'] {
+    background: var(--accent-dim, rgba(0, 212, 255, 0.15));
+  }
+  .argus-menu ul {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 220px;
+    margin: 4px 0 0;
+    padding: 4px;
+    list-style: none;
+    background: var(--glass-strong, rgba(14, 14, 24, 0.96));
+    border: 1px solid var(--accent, #00d4ff);
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    z-index: 170;
+  }
+  .argus-menu li button {
+    display: flex;
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 4px;
+    gap: 6px;
+  }
+  .argus-menu li button:hover:not(:disabled) {
+    background: var(--accent-dim, rgba(0, 212, 255, 0.15));
+  }
+  .argus-menu li button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .argus-check {
+    width: 14px;
+    color: var(--accent, #00d4ff);
+  }
+  .argus-sep {
+    height: 1px;
+    margin: 4px 0;
+    background: var(--glass-border, rgba(255, 255, 255, 0.12));
+  }
+
+  #argus-toolbar {
+    position: fixed;
+    top: 52px;
+    left: 8px;
+    z-index: 165;
+    width: 40px;
+    padding: 4px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    background: var(--glass-bg, rgba(12, 12, 20, 0.72));
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+    border-radius: 8px;
+  }
+  #argus-toolbar button {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    color: var(--text-primary, #e8f6ff);
+  }
+  #argus-toolbar button:hover {
+    background: var(--accent-dim, rgba(0, 212, 255, 0.15));
+    color: var(--accent, #00d4ff);
+  }
+  #argus-toolbar hr {
+    width: 24px;
+    margin: 4px 0;
+    border: 0;
+    border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  }
+}
