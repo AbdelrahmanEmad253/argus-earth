@@ -27,8 +27,16 @@ Tables are defined in [`schema.sql`](schema.sql), the only copy. Timestamps are 
 Written by `python -m vision.store.export`. Schema: [`latest.schema.json`](latest.schema.json). Example: [`examples/latest.json`](examples/latest.json).
 Each globe layer reads only this file; build against the example before the model exists.
 
+## Fire camera checks: `web/public/vision/fire_checks.json`
+
+Run `python -m vision.jobs.fire_checks` with the frame writer stopped, or let the normal camera job refresh it hourly. It reads the public NOAA-20 VIIRS California-area hotspots from NASA FIRMS. Each item in `checks` has `hotspot_id`, `lat`, `lon`, `hotspot_time`, `status`, nearby `camera_ids`, and `evidence` with `camera_id`, `frame_time`, and `smoke_score` (null when unscored).
+
+The camera search uses 12 km and 90 minutes on either side of the satellite observation. Status is `no_camera`, `no_frame`, `not_evaluated`, `not_seen`, or `smoke_seen`. A positive result means possible smoke in a nearby frame. Location, field of view, and timing can keep a fire out of frame.
+
+Optional local model: [fire-smoke-yolov8n ONNX](https://huggingface.co/tanzfisch/fire-smoke-yolov8n-onnx), an AGPL-3.0 export of [rabahdev's D-Fire model](https://huggingface.co/rabahdev/fire-smoke-yolov8n). Save the separate model file as `data/models/fire-smoke-yolov8n.onnx`. The source repository provides its SHA-256 checksum. The Argus repository does not include the model file.
+
 ## Not yet defined (owners agree the format before building)
-`timeline/<camera_id>.json` (patterns), `fire_checks.json`, `ship_detections.json`.
+`timeline/<camera_id>.json` (patterns), `ship_detections.json`.
 
 ## Extra files (not in the original plan)
 - `data/ais.duckdb`: table `ais(mmsi, t, lat, lon, sog, cog, name)`, English Channel ship positions, written by `vision/fetch/ais.py`. Separate file because DuckDB allows one writer per file on Windows.

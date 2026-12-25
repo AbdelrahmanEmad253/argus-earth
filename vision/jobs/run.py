@@ -4,6 +4,7 @@ import traceback
 
 from vision.fetch.cameras import load
 from vision.fetch.fetcher import fetch_cycle
+from vision.jobs.fire_checks import refresh as refresh_fire_checks
 from vision.models.weather import run_weather
 from vision.models.yolo import run_density
 from vision.search.index import update_index
@@ -22,7 +23,7 @@ def expire_frames(con):
     return len(old)
 
 
-def cycle(cams):
+def cycle(cams, *, refresh_fires=False):
     con = connect()
     try:
         total, ok, new = fetch_cycle(con, cams)
@@ -36,6 +37,11 @@ def cycle(cams):
             print(f"[weather] {run_weather(con)} frames", flush=True)
         except Exception:
             traceback.print_exc()
+        if refresh_fires:
+            try:
+                print(f"[fire] {refresh_fire_checks(con)} hotspots", flush=True)
+            except Exception:
+                traceback.print_exc()
         print(f"[expire] {expire_frames(con)} frames", flush=True)
     finally:
         con.close()
@@ -55,7 +61,7 @@ if __name__ == "__main__":
             if not cams or n % 12 == 0:  # retry if empty, refresh the lists hourly
                 cams = load(sources, a.per_source) or cams  # keep the old list if a reload fails entirely
                 print(f"[run] {len(cams)} cameras", flush=True)
-            cycle(cams)
+            cycle(cams, refresh_fires=n % 12 == 0)
         except Exception:  # overnight loop must survive anything
             traceback.print_exc()
         n += 1
