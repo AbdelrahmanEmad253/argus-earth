@@ -139,6 +139,7 @@ export function buildMenus(a) {
         layerItem('Vision cameras', 'vision-cameras'),
         layerItem('Rain radar', 'weather-radar'),
         layerItem('Fire camera checks', 'vision-fire'),
+        layerItem('AIS vessel matching', 'vision-ais-matches'),
       ],
     },
     {

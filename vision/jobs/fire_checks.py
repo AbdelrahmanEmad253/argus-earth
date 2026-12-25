@@ -2,13 +2,13 @@
 
 import csv
 import json
-import math
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 
 import numpy as np
 import requests
 
+from vision.geo import distance_km
 from vision.store.db import ROOT
 from vision.store.export import z
 
@@ -60,12 +60,6 @@ def smoke_score(path):
     # Only the highest smoke score is used, so box de-duplication is unnecessary.
     score = np.max(smoke[smoke >= fire], initial=0)
     return round(float(score), 4) if np.isfinite(score) else None
-
-
-def distance_km(lat1, lon1, lat2, lon2):
-    # Equirectangular distance is adequate for the small search radii used here.
-    x = math.radians(lon2 - lon1) * math.cos(math.radians((lat1 + lat2) / 2))
-    return 6371 * math.hypot(x, math.radians(lat2 - lat1))
 
 
 def build(con, records, score_frame=None):

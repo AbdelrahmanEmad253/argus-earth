@@ -36,10 +36,18 @@ The camera search uses 12 km and 90 minutes on either side of the satellite obse
 Optional local model: [fire-smoke-yolov8n ONNX](https://huggingface.co/tanzfisch/fire-smoke-yolov8n-onnx), an AGPL-3.0 export of [rabahdev's D-Fire model](https://huggingface.co/rabahdev/fire-smoke-yolov8n). Save the separate model file as `data/models/fire-smoke-yolov8n.onnx`. The source repository provides its SHA-256 checksum. The Argus repository does not include the model file.
 
 ## Not yet defined (owners agree the format before building)
-`timeline/<camera_id>.json` (patterns), `ship_detections.json`.
+`timeline/<camera_id>.json` (patterns).
 
 ## Extra files (not in the original plan)
 - `data/ais.duckdb`: table `ais(mmsi, t, lat, lon, sog, cog, name)`, English Channel ship positions, written by `vision/fetch/ais.py`. Separate file because DuckDB allows one writer per file on Windows.
+
+## AIS vessel matching: `web/public/vision/ship_detections.json`
+
+Run `python -m vision.jobs.ship_matches path/to/detections.json` with the AIS logger stopped. Input contains `schema_version: 1`, one `scene_time` with a timezone, optional `sample: true` for fixtures, and `detections` with unique `detection_id`, `lat`, and `lon`. Coordinates refer to georeferenced vessel detections from a single scene.
+
+[`examples/sar_detections.json`](examples/sar_detections.json) contains synthetic detections timed to the original November 29 English Channel AIS archive. The globe labels these points as samples.
+
+Output preserves the scene time and sample flag. Each detection has a `matched_mmsi` (or null), `status`, and tri-state `is_dark`. A `matched` position has one plausible AIS identity within 0.8 km and two minutes. Multiple plausible identities or detections competing for the same identity are `ambiguous`. An `unmatched` position has at least three nearby vessels with reports bracketing the scene time within the same time window and 12 km. `unknown_coverage` is used when there is insufficient local activity or a detection lies outside the logger's configured region. `is_dark` is true only for `unmatched`, false for `matched`, and null otherwise. An unmatched report is a candidate for follow-up and does not establish that a vessel switched off its transponder. The logger timestamps receipt in UTC.
 
 ## Search API (DRAFT: changes vs the original plan, please review)
 `python -m uvicorn vision.api.app:app --host 127.0.0.1 --port 8000`. The browser reaches it at `/argus/*` (Vite proxy).
