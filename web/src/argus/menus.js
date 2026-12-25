@@ -140,6 +140,7 @@ export function buildMenus(a) {
         layerItem('Camera traffic heatmap', 'vision-density-heatmap'),
         { text: 'Camera traffic history', run: () => { bridge.trafficTimeline = true; } },
         layerItem('Traffic anomaly checks', 'vision-incidents'),
+        layerItem('Camera counts and bike docks', 'vision-mobility'),
         layerItem('Rain radar', 'weather-radar'),
         layerItem('Fire camera checks', 'vision-fire'),
         layerItem('AIS vessel matching', 'vision-ais-matches'),

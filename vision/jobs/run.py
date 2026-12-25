@@ -30,7 +30,7 @@ def cycle(cams, *, refresh_fires=False):
     try:
         total, ok, new = fetch_cycle(con, cams)
         print(f"[fetch] {total} cams, {ok} ok, {new} new", flush=True)
-        print(f"[density] {run_density(con)} frames", flush=True)
+        print(f"[counts] {run_density(con)} frames", flush=True)
         try:  # search indexing must never stop density or export
             print(f"[embed] {update_index(con)} frames", flush=True)
         except Exception:

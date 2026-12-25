@@ -27,6 +27,10 @@ Tables are defined in [`schema.sql`](schema.sql), the only copy. Timestamps are 
 Written by `python -m vision.store.export`. Schema: [`latest.schema.json`](latest.schema.json). Example: [`examples/latest.json`](examples/latest.json).
 Each globe layer reads only this file; build against the example before the model exists.
 
+The Camera counts and bike docks layer shows aggregate people and bicycles in one daylight frame. It pairs Austin and Los Angeles cameras with the nearest installed station within 350 m using the existing GBFS feeds. A station's rentable inventory appears only when the station report and camera timestamp are within 20 minutes and the station report is current. Camera counts and dock inventory describe different things.
+
+For the small counting check, run `python -m vision.models.evaluate_mobility` against the [reviewed frame labels](examples/mobility_labels.csv) and the original local frames. One reviewer counted clearly visible people and bicycles before running YOLO. Of 12 frames, 9 were scorable and 3 were excluded for poor visibility or invalid imagery. Mean absolute error was 1.667 people and 0.222 bicycles per scorable frame. YOLO missed both bicycles in the only bike-positive frame. These results describe this sample only. The repository contains the aggregate labels. Raw frame files expire locally.
+
 ## Fire camera checks: `web/public/vision/fire_checks.json`
 
 Run `python -m vision.jobs.fire_checks` with the frame writer stopped, or let the normal camera job refresh it hourly. It reads the public NOAA-20 VIIRS California-area hotspots from NASA FIRMS. Each item in `checks` has `hotspot_id`, `lat`, `lon`, `hotspot_time`, `status`, nearby `camera_ids`, and `evidence` with `camera_id`, `frame_time`, and `smoke_score` (null when unscored).

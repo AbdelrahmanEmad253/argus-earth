@@ -46,6 +46,7 @@ import { createVisionCamerasLayer } from '../layers/vision/cameras.js';
 import { createVisionFireLayer } from '../layers/vision/fire.js';
 import { createVisionHeatmapLayer } from '../layers/vision/heatmap.js';
 import { createVisionIncidentsLayer } from '../layers/vision/incidents.js';
+import { createVisionMobilityLayer } from '../layers/vision/mobility.js';
 import { createVisionSearchLayer } from '../layers/vision/search.js';
 import { createVisionShipLayer } from '../layers/vision/ships.js';
 import { createBhoteKoshiEventLayer } from '../data/bhoteKoshiEvent.js';
@@ -64,6 +65,7 @@ export const LOCAL_ONLY_LAYER_METADATA = Object.freeze([
   Object.freeze({ id: 'vision-fire', disposition: 'local-only' }),
   Object.freeze({ id: 'vision-density-heatmap', disposition: 'local-only' }),
   Object.freeze({ id: 'vision-incidents', disposition: 'local-only' }),
+  Object.freeze({ id: 'vision-mobility', disposition: 'local-only' }),
   Object.freeze({ id: 'vision-search', disposition: 'local-only' }),
   Object.freeze({ id: 'vision-ais-matches', disposition: 'local-only' }),
 ]);
@@ -237,6 +239,7 @@ export function createApplicationCatalog({
         createVisionFireLayer(localGeoJsonServices),
         createVisionHeatmapLayer(),
         createVisionIncidentsLayer(localGeoJsonServices),
+        createVisionMobilityLayer(localGeoJsonServices, sources.bikeshare),
         createVisionSearchLayer(localGeoJsonServices),
         createVisionShipLayer(localGeoJsonServices),
         createApplicationCables({ source: sources.cables }),
