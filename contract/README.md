@@ -35,8 +35,13 @@ The camera search uses 12 km and 90 minutes on either side of the satellite obse
 
 Optional local model: [fire-smoke-yolov8n ONNX](https://huggingface.co/tanzfisch/fire-smoke-yolov8n-onnx), an AGPL-3.0 export of [rabahdev's D-Fire model](https://huggingface.co/rabahdev/fire-smoke-yolov8n). Save the separate model file as `data/models/fire-smoke-yolov8n.onnx`. The source repository provides its SHA-256 checksum. The Argus repository does not include the model file.
 
-## Not yet defined (owners agree the format before building)
-`timeline/<camera_id>.json` (patterns).
+## Camera traffic
+
+The traffic heatmap reads `latest.json`. It shows the relative intensity of positive vehicle counts from the latest changed frame at each camera. Older samples appear fainter. Use Vision Cameras for the original count and frame time.
+
+`web/public/vision/timeline.json` contains `schema_version`, `generated_at`, and `cameras`. Each camera has `camera_id`, `name`, and `hours` with a UTC `hour`, mean vehicle count `avg_total`, and contributing `frames`. Exact repeated images at the same camera count once per hour. The timeline omits missing hours and retains recorded zero counts.
+
+`web/public/vision/traffic_alerts.json` contains `schema_version`, `generated_at`, and `cameras`. Rows include `camera_id`, `name`, `lat`, `lon`, `status`, two recent `frame_times` and `counts` when available, plus `baseline_median`, `baseline_samples`, and `baseline_days`. Status is `candidate`, `no_signal`, `insufficient_data`, or `stale`. Candidates have two independent, recent daylight frames with elevated counts against the same camera's baseline. They indicate an unusual count and require independent evidence of any incident.
 
 ## Extra files (not in the original plan)
 - `data/ais.duckdb`: table `ais(mmsi, t, lat, lon, sog, cog, name)`, English Channel ship positions, written by `vision/fetch/ais.py`. Separate file because DuckDB allows one writer per file on Windows.

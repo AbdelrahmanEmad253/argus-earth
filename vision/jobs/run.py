@@ -5,11 +5,13 @@ import traceback
 from vision.fetch.cameras import load
 from vision.fetch.fetcher import fetch_cycle
 from vision.jobs.fire_checks import refresh as refresh_fire_checks
+from vision.jobs.traffic_alerts import refresh_incidents
 from vision.models.weather import run_weather
 from vision.models.yolo import run_density
 from vision.search.index import update_index
 from vision.store.db import ROOT, connect
 from vision.store.export import export
+from vision.store.timeline import export_timeline
 
 KEEP_DAYS = 7  # PLAN: raw frames are deleted after 7 days; counts stay
 
@@ -37,6 +39,11 @@ def cycle(cams, *, refresh_fires=False):
             print(f"[weather] {run_weather(con)} frames", flush=True)
         except Exception:
             traceback.print_exc()
+        for name, publish in (("timeline", export_timeline), ("traffic alerts", refresh_incidents)):
+            try:
+                print(f"[{name}] {publish(con)} cameras", flush=True)
+            except Exception:
+                traceback.print_exc()
         if refresh_fires:
             try:
                 print(f"[fire] {refresh_fire_checks(con)} hotspots", flush=True)

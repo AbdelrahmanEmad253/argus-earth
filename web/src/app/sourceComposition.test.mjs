@@ -39,7 +39,7 @@ test('every acquisition source can be omitted without losing catalog membership'
 
 test('all acquisition sources may be absent, and enable fails before initializing or fetching', async (t) => {
   const actual = catalog({}, t);
-  assert.equal(actual.layers.length, 45); // Argus: four vision layers added to the fork's 41
+  assert.equal(actual.layers.length, 47); // Argus: six vision layers added to the fork's 41
   const manager = new LayerLifecycle(
     {},
     { getSourceAvailability: actual.getSourceAvailability },

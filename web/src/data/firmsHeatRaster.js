@@ -63,14 +63,15 @@ const defaultWeight = (fire) =>
  * into a round spot instead of a square or a plus sign. Longitude wraps;
  * rows beyond the poles fold back onto the edge row.
  */
-export function binFires(fires, { width, height, weight = defaultWeight }) {
+export function binFires(fires, { width, height, weight = defaultWeight, bounds }) {
+  const { west, east, north, south } = bounds ?? { west: -180, east: 180, north: 90, south: -90 };
   const grid = new Float32Array(width * height);
   const row = (y) => Math.min(height - 1, Math.max(0, y)) * width;
   const col = (x) => ((x % width) + width) % width;
   for (const fire of fires) {
     if (!Number.isFinite(fire.lat) || !Number.isFinite(fire.lon)) continue;
-    const fx = ((fire.lon + 180) / 360) * width - 0.5;
-    const fy = ((90 - fire.lat) / 180) * height - 0.5;
+    const fx = ((fire.lon - west) / (east - west)) * width - 0.5;
+    const fy = ((north - fire.lat) / (north - south)) * height - 0.5;
     const x0 = Math.floor(fx);
     const y0 = Math.floor(fy);
     const tx = fx - x0;
@@ -179,10 +180,10 @@ function heatLut() {
 
 export function buildHeatRaster(
   fires,
-  { width, height, sigmaPx, percentile = 0.995 },
+  { width, height, sigmaPx, percentile = 0.995, weight, bounds },
 ) {
   const density = blurGaussian(
-    binFires(fires, { width, height }),
+    binFires(fires, { width, height, weight, bounds }),
     width,
     height,
     sigmaPx,

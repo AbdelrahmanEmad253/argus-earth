@@ -4,7 +4,7 @@ import { markRaw, reactive } from 'vue';
 
 export const WELCOME_KEY = 'argus.welcome.v1';
 
-export const bridge = reactive({ dm: null, tick: 0, about: false, hudDeco: false, welcome: false });
+export const bridge = reactive({ dm: null, tick: 0, about: false, hudDeco: false, welcome: false, trafficTimeline: false });
 
 export function attachDataManager(dm) {
   if (!dm) return;

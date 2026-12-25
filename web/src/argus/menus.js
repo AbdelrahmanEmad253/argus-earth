@@ -137,6 +137,9 @@ export function buildMenus(a) {
       items: [
         layerItem('Search camera frames', 'vision-search'),
         layerItem('Vision cameras', 'vision-cameras'),
+        layerItem('Camera traffic heatmap', 'vision-density-heatmap'),
+        { text: 'Camera traffic history', run: () => { bridge.trafficTimeline = true; } },
+        layerItem('Traffic anomaly checks', 'vision-incidents'),
         layerItem('Rain radar', 'weather-radar'),
         layerItem('Fire camera checks', 'vision-fire'),
         layerItem('AIS vessel matching', 'vision-ais-matches'),

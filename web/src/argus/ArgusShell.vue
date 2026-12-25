@@ -5,6 +5,7 @@ import TopBar from './TopBar.vue';
 import Toolbar from './Toolbar.vue';
 import AboutWindow from './AboutWindow.vue';
 import WelcomeWindow from './WelcomeWindow.vue';
+import TrafficTimeline from './TrafficTimeline.vue';
 import { bridge } from './bridge.js';
 
 const actions = useArgusActions();
@@ -29,5 +30,6 @@ onMounted(() => {
   <TopBar :menus="menus" />
   <Toolbar :tools="tools" />
   <AboutWindow v-if="bridge.about" />
+  <TrafficTimeline v-if="bridge.trafficTimeline" @close="bridge.trafficTimeline = false" />
   <WelcomeWindow v-if="bridge.welcome && ready" />
 </template>

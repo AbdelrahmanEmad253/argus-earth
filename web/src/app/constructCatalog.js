@@ -44,6 +44,8 @@ import { createInfrastructureLayers } from '../data/infrastructure.js';
 import { localGeoJsonServices } from './localGeojsonServices.js';
 import { createVisionCamerasLayer } from '../layers/vision/cameras.js';
 import { createVisionFireLayer } from '../layers/vision/fire.js';
+import { createVisionHeatmapLayer } from '../layers/vision/heatmap.js';
+import { createVisionIncidentsLayer } from '../layers/vision/incidents.js';
 import { createVisionSearchLayer } from '../layers/vision/search.js';
 import { createVisionShipLayer } from '../layers/vision/ships.js';
 import { createBhoteKoshiEventLayer } from '../data/bhoteKoshiEvent.js';
@@ -60,6 +62,8 @@ export const LOCAL_ONLY_LAYER_METADATA = Object.freeze([
   // Argus Earth: points come from this machine's own pipeline output.
   Object.freeze({ id: 'vision-cameras', disposition: 'local-only' }),
   Object.freeze({ id: 'vision-fire', disposition: 'local-only' }),
+  Object.freeze({ id: 'vision-density-heatmap', disposition: 'local-only' }),
+  Object.freeze({ id: 'vision-incidents', disposition: 'local-only' }),
   Object.freeze({ id: 'vision-search', disposition: 'local-only' }),
   Object.freeze({ id: 'vision-ais-matches', disposition: 'local-only' }),
 ]);
@@ -231,6 +235,8 @@ export function createApplicationCatalog({
         ...createInfrastructureLayers(localGeoJsonServices),
         createVisionCamerasLayer(localGeoJsonServices),
         createVisionFireLayer(localGeoJsonServices),
+        createVisionHeatmapLayer(),
+        createVisionIncidentsLayer(localGeoJsonServices),
         createVisionSearchLayer(localGeoJsonServices),
         createVisionShipLayer(localGeoJsonServices),
         createApplicationCables({ source: sources.cables }),
