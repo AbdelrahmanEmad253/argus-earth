@@ -39,6 +39,8 @@ export function createVisionHeatmapLayer() {
   let imageryHost;
   let timer;
   let pending = false;
+  let sampleCount = 0;
+  let lastUpdate = 0;
   const clear = () => {
     for (const layer of layers) layer.destroy();
     layers = [];
@@ -55,11 +57,12 @@ export function createVisionHeatmapLayer() {
     color: '#f88b29',
     icon: '◉',
     source: 'Argus Earth camera counts',
+    init() {},
     attachShellServices(services) { imageryHost = services?.imageryHost; },
-    async enable(viewer) {
+    async enable(viewer, { signal: cancellation } = {}) {
       disable();
       const current = new AbortController();
-      const { signal } = current;
+      const signal = cancellation ? AbortSignal.any([current.signal, cancellation]) : current.signal;
       controller = current;
       registerVisionCredits(viewer);
       const refresh = async () => {
@@ -68,6 +71,8 @@ export function createVisionHeatmapLayer() {
         const { cameras } = await res.json();
         if (signal.aborted) return;
         const rasters = trafficRasters(cameras, Date.now());
+        sampleCount = cameras.filter(({ density }) => density != null).length;
+        lastUpdate = Date.now();
         clear();
         layers = rasters.map(({ bounds, raster, archived }) => {
           const imagery = createHeatImagery({
@@ -90,6 +95,7 @@ export function createVisionHeatmapLayer() {
       return true;
     },
     update() { for (const layer of layers) layer.rehome(); },
+    getStats() { return { count: sampleCount, lastUpdate }; },
     disable,
     destroy: disable,
   };
