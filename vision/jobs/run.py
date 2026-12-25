@@ -4,6 +4,7 @@ import traceback
 
 from vision.fetch.cameras import load
 from vision.fetch.fetcher import fetch_cycle
+from vision.models.weather import run_weather
 from vision.models.yolo import run_density
 from vision.search.index import update_index
 from vision.store.db import ROOT, connect
@@ -29,6 +30,10 @@ def cycle(cams):
         print(f"[density] {run_density(con)} frames", flush=True)
         try:  # search indexing must never stop density or export
             print(f"[embed] {update_index(con)} frames", flush=True)
+        except Exception:
+            traceback.print_exc()
+        try:
+            print(f"[weather] {run_weather(con)} frames", flush=True)
         except Exception:
             traceback.print_exc()
         print(f"[expire] {expire_frames(con)} frames", flush=True)

@@ -137,6 +137,7 @@ export function buildMenus(a) {
       items: [
         layerItem('Search camera frames', 'vision-search'),
         layerItem('Vision cameras', 'vision-cameras'),
+        layerItem('Rain radar', 'weather-radar'),
       ],
     },
     {
