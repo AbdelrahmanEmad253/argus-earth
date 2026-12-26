@@ -138,25 +138,37 @@ function buildPanel() {
   btn.onclick = run;
   row.append(input, btn);
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = document.createElement('button');
+  mic.type = 'button';
+  mic.className = 'argus-vs-btn';
+  mic.textContent = 'Speak';
+  mic.setAttribute('aria-label', 'Speak to search camera frames');
+  mic.title = 'Camera voice search';
   if (Rec) {
     // Chrome/Edge send the audio to their cloud speech service; typed search needs none of that.
-    const mic = document.createElement('button');
-    mic.className = 'argus-vs-btn';
-    mic.textContent = '🎤';
-    // i18n-ignore
-    mic.setAttribute('aria-label', 'Voice search');
     mic.onclick = () => {
       const r = new Rec();
       r.lang = 'en-US';
       r.interimResults = false;
+      r.onstart = () => { status.textContent = 'Listening for a scene description…'; };
       // i18n-ignore
       r.onresult = (e) => voiceSearch(e.results[0][0].transcript, ui).catch(() => (status.textContent = 'API offline'));
-      // i18n-ignore
-      r.onerror = () => (status.textContent = 'Microphone unavailable');
+      r.onerror = ({ error }) => {
+        if (error === 'not-allowed' || error === 'service-not-allowed') {
+          status.textContent = 'Allow microphone access for this site, then try again.';
+        } else if (error === 'no-speech') {
+          status.textContent = 'No speech detected. Try again or type a description.';
+        } else {
+          status.textContent = 'Browser speech recognition failed. You can type a description.';
+        }
+      };
       r.start();
     };
-    row.append(mic);
+  } else {
+    mic.disabled = true;
+    mic.title = 'Speech recognition is unavailable in this browser';
   }
+  row.append(mic);
   body.append(row, status, list);
   el.append(style, head, body);
   makeWindowDraggable(el, head, 'search');

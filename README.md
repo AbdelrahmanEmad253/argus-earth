@@ -27,6 +27,8 @@ python -m uvicorn vision.api.app:app --host 127.0.0.1 --port 8000
 
 Run `npm run dev` in `web/` and open the URL it prints. A root `.env` can supply the optional Groq key for spoken responses and an AISStream key for recording AIS. For model setup and satellite data, see the [Sentinel-1 instructions](vision/sar/README.md).
 
+For voice camera search, use **Vision → Search camera frames → Speak** in Chrome or Edge. The microphone beside the bottom search bar belongs to the fork's global OpenAI voice assistant.
+
 ## What the layers show
 
 - Camera search, weather tags, relative traffic heat, and hourly camera counts. The data comes from still frames, and an absent hour is left blank.
