@@ -19,7 +19,7 @@ export function createDefaultMapSources({
   offlineDemo = false,
 } = {}) {
   if (offlineDemo) {
-    const descriptor = { id: 'offline-demo', label: 'Natural Earth', shortLabel: 'Earth', kind: 'offline-demo' };
+    const descriptor = { id: 'offline-demo', label: 'Natural Earth', shortLabel: 'Earth', kind: 'offline-demo' }; // i18n-ignore: basemap product label.
     return {
       defaultId: descriptor.id,
       unknownId: descriptor.id,

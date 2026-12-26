@@ -11,7 +11,10 @@ const STATUS = {
 async function loadFeatures({ signal }) {
   const response = await fetch(visionSnapshot('ship_detections'), { cache: 'no-store', signal });
   if (!response.ok) throw new Error(`AIS matching snapshot unavailable: HTTP ${response.status}`);
-  const { sample, detections } = await response.json();
+  return shipFeatures(await response.json());
+}
+
+export function shipFeatures({ sample, detections }, demo = isVisionDemo()) {
   return detections.map(({ lat, lon, status, scene_time }) => {
     const [name, color] = STATUS[status];
     return {
@@ -22,7 +25,7 @@ async function loadFeatures({ signal }) {
         color,
         __gevDetails: [
           `Scene: ${scene_time}`,
-          isVisionDemo() ? 'Simulated detection and AIS reports' :
+          demo ? 'Simulated detection and AIS reports' :
             sample ? 'Simulated detection · archived AIS reports' :
             status === 'unmatched' ? 'No match in available AIS reports' : '',
         ],

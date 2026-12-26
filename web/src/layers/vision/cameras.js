@@ -12,9 +12,11 @@ const colorFor = ({ total }) =>
 async function loadFeatures({ signal }) {
   const response = await fetch(visionSnapshot('latest'), { cache: 'no-store', signal });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const doc = await response.json();
-  const now = Date.now();
-  return doc.cameras.map((c) => {
+  return cameraFeatures(await response.json());
+}
+
+export function cameraFeatures({ cameras }, now = Date.now()) {
+  return cameras.map((c) => {
     const d = c.density;
     const weather = c.weather?.label?.replaceAll('_', ' ') ?? 'not available';
     const archived = now - Date.parse(c.frame_time) > RECENT_MS;

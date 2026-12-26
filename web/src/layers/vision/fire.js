@@ -12,7 +12,10 @@ const STATUSES = {
 async function loadFeatures({ signal }) {
   const res = await fetch(visionSnapshot('fire_checks'), { cache: 'no-store', signal });
   if (!res.ok) throw new Error(`Camera fire checks unavailable: HTTP ${res.status}`);
-  const { checks } = await res.json();
+  return fireFeatures(await res.json());
+}
+
+export function fireFeatures({ checks }, demo = isVisionDemo()) {
   return checks.map(({ lat, lon, status, hotspot_time, camera_ids, evidence }) => {
     const [text, color] = STATUSES[status];
     const scored = evidence.filter(({ smoke_score }) => smoke_score != null);
@@ -24,7 +27,7 @@ async function loadFeatures({ signal }) {
         name: text,
         color,
         __gevDetails: [
-          `${isVisionDemo() ? 'Sample hotspot' : 'NASA FIRMS'}: ${hotspot_time}`,
+          `${demo ? 'Sample hotspot' : 'NASA FIRMS'}: ${hotspot_time}`,
           best ? `Camera: ${best.frame_time}` : `${camera_ids.length} nearby camera(s)`,
         ],
       },
