@@ -1,4 +1,5 @@
 import { createLocalGeoJsonLayer } from '../../data/localGeojsonCore.js';
+import { isVisionDemo, visionSnapshot } from './snapshots.js';
 
 const STATUSES = {
   smoke_seen: ['Possible smoke near FIRMS hotspot', '#ff7547'],
@@ -9,7 +10,7 @@ const STATUSES = {
 };
 
 async function loadFeatures({ signal }) {
-  const res = await fetch('/vision/fire_checks.json', { cache: 'no-store', signal });
+  const res = await fetch(visionSnapshot('fire_checks'), { cache: 'no-store', signal });
   if (!res.ok) throw new Error(`Camera fire checks unavailable: HTTP ${res.status}`);
   const { checks } = await res.json();
   return checks.map(({ lat, lon, status, hotspot_time, camera_ids, evidence }) => {
@@ -23,7 +24,7 @@ async function loadFeatures({ signal }) {
         name: text,
         color,
         __gevDetails: [
-          `NASA FIRMS: ${hotspot_time}`,
+          `${isVisionDemo() ? 'Sample hotspot' : 'NASA FIRMS'}: ${hotspot_time}`,
           best ? `Camera: ${best.frame_time}` : `${camera_ids.length} nearby camera(s)`,
         ],
       },

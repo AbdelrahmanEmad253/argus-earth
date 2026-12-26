@@ -1,4 +1,5 @@
 import { createLocalGeoJsonLayer } from '../../data/localGeojsonCore.js';
+import { isVisionDemo, visionSnapshot } from './snapshots.js';
 
 const STATUS = {
   matched: ['AIS match', '#55b6db'],
@@ -8,7 +9,7 @@ const STATUS = {
 };
 
 async function loadFeatures({ signal }) {
-  const response = await fetch('/vision/ship_detections.json', { cache: 'no-store', signal });
+  const response = await fetch(visionSnapshot('ship_detections'), { cache: 'no-store', signal });
   if (!response.ok) throw new Error(`AIS matching snapshot unavailable: HTTP ${response.status}`);
   const { sample, detections } = await response.json();
   return detections.map(({ lat, lon, status, scene_time }) => {
@@ -21,7 +22,8 @@ async function loadFeatures({ signal }) {
         color,
         __gevDetails: [
           `Scene: ${scene_time}`,
-          sample ? 'Simulated detection · archived AIS reports' :
+          isVisionDemo() ? 'Simulated detection and AIS reports' :
+            sample ? 'Simulated detection · archived AIS reports' :
             status === 'unmatched' ? 'No match in available AIS reports' : '',
         ],
       },

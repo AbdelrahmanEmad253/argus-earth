@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { visionSnapshot } from '../layers/vision/snapshots.js';
 
 const emit = defineEmits(['close']);
 const dialog = ref(null);
@@ -16,7 +17,7 @@ const hours = computed(() =>
 onMounted(async () => {
   dialog.value.showModal();
   try {
-    const response = await fetch('/vision/timeline.json', { cache: 'no-store', signal: controller.signal });
+    const response = await fetch(visionSnapshot('timeline'), { cache: 'no-store', signal: controller.signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const snapshot = await response.json();
     if (snapshot.schema_version !== 1 || !Array.isArray(snapshot.cameras)) throw new Error('Invalid camera history');

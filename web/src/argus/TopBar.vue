@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { useGlobeActionsStore } from '../ui/stores/globeActions.js';
+import { isVisionDemo } from '../layers/vision/snapshots.js';
 
 defineProps({ menus: { type: Array, required: true } });
 const globe = useGlobeActionsStore();
@@ -63,5 +64,6 @@ const pick = (item) => {
         </ul>
       </div>
     </nav>
+    <small v-if="isVisionDemo()">Offline demo · simulated data</small>
   </header>
 </template>

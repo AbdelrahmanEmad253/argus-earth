@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { bridge, WELCOME_KEY } from './bridge.js';
+import { isVisionDemo } from '../layers/vision/snapshots.js';
 
 const dlg = ref(null);
 const never = ref(true);
@@ -23,7 +24,8 @@ onMounted(() => dlg.value?.showModal());
 
       <h3>Three things to try</h3>
       <ul>
-        <li><strong>Vision › Search camera frames</strong>: describe a scene, like "heavy traffic" or "foggy road", and see the matching cameras on the globe.</li>
+        <li v-if="isVisionDemo()"><strong>Vision › Camera traffic history</strong> opens the simulated camera timeline.</li>
+        <li v-else><strong>Vision › Search camera frames</strong>: describe a scene, like "heavy traffic" or "foggy road", and see the matching cameras on the globe.</li>
         <li><strong>Layers</strong>: turn on cameras, ships, weather and more. <strong>View › Basemap</strong> switches the map.</li>
         <li><strong>Panels move</strong>: drag any panel by its header. <strong>Help › About</strong> lists the credits and licences.</li>
       </ul>

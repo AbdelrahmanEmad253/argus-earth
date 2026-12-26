@@ -3,6 +3,7 @@ import { greatCircleKm } from '../../geoDistance.js';
 import { parseStationInformation, parseStationStatus } from '../../sources/gbfsStations.js';
 import { CITY_BY_ID } from '../bikeshare/registry.js';
 import { registerVisionCredits } from './credits.js';
+import { isVisionDemo, visionSnapshot } from './snapshots.js';
 
 const CITY = { caltrans: 'la-metro-bike', austin: 'austin-capmetro' };
 const MAX_DISTANCE = 0.35;
@@ -40,13 +41,13 @@ export function createVisionMobilityLayer(services, source) {
     id: 'vision-mobility', name: 'Camera counts and bike docks', color: '#8bd6c0', icon: '◈',
     source: 'Argus Earth / GBFS',
     async loadFeatures({ signal }) {
-      const response = await fetch('/vision/latest.json', { cache: 'no-store', signal });
+      const response = await fetch(visionSnapshot('latest'), { cache: 'no-store', signal });
       if (!response.ok) throw new Error(`Camera mobility unavailable (HTTP ${response.status})`);
       const { cameras } = await response.json();
       const observed = cameras.filter((camera) => camera.people_bikes && Number.isFinite(Date.parse(camera.frame_time)));
       const cityIds = new Set(observed.map(({ camera_id }) => CITY[camera_id.split('_')[0]]));
       const datasets = new Map();
-      if (source) await Promise.allSettled([...cityIds].filter(Boolean).map(async (id) => {
+      if (source && !isVisionDemo()) await Promise.allSettled([...cityIds].filter(Boolean).map(async (id) => {
         const city = CITY_BY_ID.get(id);
         const [info, status] = await Promise.all([
           source.getStations(city.stationInformationUrl, { signal }),

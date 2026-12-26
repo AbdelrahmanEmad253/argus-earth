@@ -1,5 +1,6 @@
 import { createLocalGeoJsonLayer } from '../../data/localGeojsonCore.js';
 import { registerVisionCredits } from './credits.js';
+import { visionSnapshot } from './snapshots.js';
 
 const REFRESH_MS = 5 * 60 * 1000;
 const FRESH_MS = 20 * 60 * 1000;
@@ -53,7 +54,7 @@ export function trafficFeatures(doc, now = Date.now()) {
 }
 
 async function loadSnapshot(signal) {
-  const response = await fetch('/vision/traffic_alerts.json', { cache: 'no-store', signal });
+  const response = await fetch(visionSnapshot('traffic_alerts'), { cache: 'no-store', signal });
   if (!response.ok) throw new Error(`Traffic camera snapshot unavailable: HTTP ${response.status}`);
   const doc = await response.json();
   if (doc.schema_version !== 1 || !Array.isArray(doc.cameras)) {

@@ -2,9 +2,23 @@
 
 Argus Earth adds public-camera analysis and Sentinel-1 vessel detection to a 3D globe. The globe and its basemaps build on [God’s Eye View](https://github.com/bilawalsidhu/gods-eye-view). The Argus layers sit in the **Vision** menu.
 
-## Run locally
+## Try the offline demo
 
-Install Python dependencies from `vision/requirements.txt` and run `npm ci` in `web/`. Start the camera job and search API from the repository root in separate terminals.
+Use Node.js 24.14+ or 26 and run these commands from the repository root. Install dependencies while connected. The demo itself uses the bundled Natural Earth basemap and simulated snapshots. It needs neither credentials nor Python.
+
+```text
+cd web
+npm ci
+npm run dev
+```
+
+Open the local URL Vite prints with `/?demo=1` (usually `http://localhost:5173/?demo=1`). In **Vision**, open **Camera traffic history** for a timeline with a missing hour. Turn on **Vision cameras** to see the Austin, Los Angeles, and London sample points, including a night frame in Los Angeles. **Sentinel-1 vessel candidates** and **AIS vessel matching** show a simulated scene in the English Channel. Live radar and voice search require live mode.
+
+![Argus Earth offline globe with the traffic timeline open](docs/offline-demo.png)
+
+## Run with live inputs
+
+Install Python dependencies from `vision/requirements.txt` and run `npm ci` in `web/`. Start the camera job and search API from the repository root in separate terminals. Open the local URL without `?demo=1`.
 
 ```text
 python -m vision.jobs.run
@@ -22,3 +36,7 @@ Run `npm run dev` in `web/` and open the URL it prints. A root `.env` can supply
 - Sentinel-1 vessel candidates and an AIS cross-check. The default satellite example has no overlapping AIS archive. The [simulated input](contract/examples/sar_detections.json) exercises matcher outcomes against an existing archive.
 
 The [data contract](contract/README.md) describes the local snapshots. Frames, credentials, and model weights stay outside Git. Camera outputs contain aggregate counts and scene-level results.
+
+## Prototype limits
+
+The camera model missed both bicycles in the only bike-positive evaluation frame. The live fire check had no time-matched daylight frame, and the archived Sentinel-1 scene had no overlapping AIS reports. Treat these layers as examples of the workflow. Live results depend on camera visibility, feed availability, and matching timestamps.

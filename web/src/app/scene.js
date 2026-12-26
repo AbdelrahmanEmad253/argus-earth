@@ -1,4 +1,5 @@
 import { createApplicationOperations } from './operations.js';
+import { isVisionDemo } from '../layers/vision/snapshots.js';
 import { registerDataCredits } from '../data/dataCredits.js';
 import { mountCreditsView } from '../ui/creditsView.js';
 import { trackCreditLineHeight } from '../ui/creditLineHeight.js';
@@ -183,7 +184,8 @@ export async function createApplicationScene({
   // The map stacks, and the photoreal base among them, switch through the
   // scene's map engine: the renderer's own, or its globe port.
   const engine = mapOptions.engine ?? mapEngineFor(viewer);
-  const photoreal = (await engine.loadPhotoreal?.(viewer, {
+  const offlineDemo = isVisionDemo();
+  const photoreal = (offlineDemo ? null : await engine.loadPhotoreal?.(viewer, {
     googleApiKey,
     googleTokens,
     // Argus: no Google 3D through ion, so the ion token adds Bing imagery but the globe starts on Esri.
@@ -223,13 +225,15 @@ export async function createApplicationScene({
 
   loaderStatus.textContent = t('Initializing systems...');
 
+  const initialStack = offlineDemo ? 'offline-demo' : tileset ? 'photoreal' : 'esri-imagery';
   const mapStackController = new MapController(viewer, {
     requestRender: governorRequestRender,
     ...mapOptions,
     engine,
     googleTileset: tileset,
     cesiumToken,
-    initialStack: tileset ? 'photoreal' : 'esri-imagery',
+    offlineDemo,
+    initialStack,
     // Task 5 (height-datum fix): rebroadcast stack changes as a window
     // CustomEvent so data layers (CCTV per-regime ground resolution) can
     // react without coupling MapStackController to layer modules. Fires on
@@ -243,7 +247,7 @@ export async function createApplicationScene({
     onError: (message) => console.warn('[MapStack]', message),
   });
   defer(() => mapStackController.destroy());
-  await mapStackController.setStack(tileset ? 'photoreal' : 'esri-imagery', {
+  await mapStackController.setStack(initialStack, {
     silent: true,
   });
 

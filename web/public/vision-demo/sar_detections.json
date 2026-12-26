@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "sample": true,
+  "scene_time": "2026-11-29T17:48:00Z",
+  "crop": {"latitude":50.68,"longitude":-1.14,"size":1024},
+  "detections": [{"detection_id":"sample-sar","lat":50.69,"lon":-1.13,"vessel_score":0.71}]
+}

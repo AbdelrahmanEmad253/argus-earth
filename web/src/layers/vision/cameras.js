@@ -2,7 +2,7 @@
 import { createLocalGeoJsonLayer } from '../../data/localGeojsonCore.js';
 import { registerVisionCredits } from './credits.js';
 
-const LATEST_URL = '/vision/latest.json';
+import { visionSnapshot } from './snapshots.js';
 const RECENT_MS = 20 * 60 * 1000;
 
 // Tunable thresholds: vehicles seen in one still frame (a snapshot, not flow).
@@ -10,7 +10,7 @@ const colorFor = ({ total }) =>
   total == null ? '#9aa0a6' : total < 5 ? '#34c759' : total < 15 ? '#ffb020' : '#ff453a';
 
 async function loadFeatures({ signal }) {
-  const response = await fetch(LATEST_URL, { cache: 'no-store', signal });
+  const response = await fetch(visionSnapshot('latest'), { cache: 'no-store', signal });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const doc = await response.json();
   const now = Date.now();

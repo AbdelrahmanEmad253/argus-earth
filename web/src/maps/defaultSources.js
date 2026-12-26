@@ -16,7 +16,26 @@ export function createDefaultMapSources({
   cesiumToken = '',
   googleApiKey = '',
   engine = null,
+  offlineDemo = false,
 } = {}) {
+  if (offlineDemo) {
+    const descriptor = { id: 'offline-demo', label: 'Natural Earth', shortLabel: 'Earth', kind: 'offline-demo' };
+    return {
+      defaultId: descriptor.id,
+      unknownId: descriptor.id,
+      state: { hasCesiumIonToken: false },
+      sources: [{
+        descriptor,
+        available: true,
+        imagery: () => ({
+          kind: 'xyz', tiling: 'geographic', maxLevel: 2,
+          url: '/cesium/Assets/Textures/NaturalEarthII/{z}/{x}/{reverseY}.jpg',
+          credit: { text: 'Natural Earth' },
+        }),
+        terrain: { id: 'ellipsoid', create: () => ({ provider: null, spec: { kind: 'ellipsoid' } }) },
+      }],
+    };
+  }
   const engineOf = () => engine ?? mapEngine();
   const ionToken = String(cesiumToken || '').trim();
   const hasIon = Boolean(ionToken);

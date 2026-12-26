@@ -2,6 +2,7 @@ import { buildHeatRaster } from '../../data/firmsHeatRaster.js';
 import { findGlobe } from '../../render/rendererOf.js';
 import { createHeatImagery } from '../firms/heatImagery.js';
 import { registerVisionCredits } from './credits.js';
+import { visionSnapshot } from './snapshots.js';
 
 const ARCHIVED_AFTER_MS = 20 * 60_000;
 const REGIONS = /^(caltrans|austin|tfl)_/;
@@ -66,7 +67,7 @@ export function createVisionHeatmapLayer() {
       controller = current;
       registerVisionCredits(viewer);
       const refresh = async () => {
-        const res = await fetch('/vision/latest.json', { cache: 'no-store', signal });
+        const res = await fetch(visionSnapshot('latest'), { cache: 'no-store', signal });
         if (!res.ok) throw new Error(`Camera counts unavailable (HTTP ${res.status})`);
         const { cameras } = await res.json();
         if (signal.aborted) return;

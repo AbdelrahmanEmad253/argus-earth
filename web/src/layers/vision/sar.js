@@ -1,8 +1,9 @@
 import { createLocalGeoJsonLayer } from '../../data/localGeojsonCore.js';
 import { registerDynamicCredit } from '../../data/dataCredits.js';
+import { visionSnapshot } from './snapshots.js';
 
 export function sarFeatures(doc) {
-  const scene = `Sentinel-1: ${doc.scene_time.slice(0, 19)}Z`;
+  const scene = `${doc.sample ? 'Sample scene' : 'Sentinel-1'}: ${doc.scene_time.slice(0, 19)}Z`;
   const crop = {
     type: 'Feature', id: 'scene-center',
     geometry: { type: 'Point', coordinates: [doc.crop.longitude, doc.crop.latitude] },
@@ -27,10 +28,10 @@ export function createVisionSarLayer(services) {
     id: 'vision-sar-vessels', name: 'Sentinel-1 vessel candidates', color: '#c39fea', icon: '◆',
     source: 'Copernicus Sentinel-1 / xView3', featureColor: ({ color }) => color,
     async loadFeatures({ signal }) {
-      const response = await fetch('/vision/sar_detections.json', { cache: 'no-store', signal });
+      const response = await fetch(visionSnapshot('sar_detections'), { cache: 'no-store', signal });
       if (!response.ok) throw new Error(`No Sentinel-1 export (HTTP ${response.status})`);
       const doc = await response.json();
-      year = /^\d{4}/.exec(doc.scene_time)?.[0];
+      year = doc.sample ? undefined : /^\d{4}/.exec(doc.scene_time)?.[0];
       return sarFeatures(doc);
     },
   }, services);
