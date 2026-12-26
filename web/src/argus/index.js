@@ -7,9 +7,18 @@ import ArgusShell from './ArgusShell.vue';
 import { installStackDragging } from './layout.js';
 import { FIRST_RUN_STORAGE_KEY } from '../firstRunExperience.js';
 import { bridge, WELCOME_KEY } from './bridge.js';
+import { startCameraVoiceFromDock } from '../layers/vision/search.js';
+import { isVisionDemo } from '../layers/vision/snapshots.js';
+import { useOmnibarStore } from '../ui/stores/omnibar.js';
 import './argus.css';
 
 export function mountArgusShell() {
+  const offline = isVisionDemo();
+  useOmnibarStore(applicationPinia()).connectMicrophone({
+    label: 'Speak to search camera frames', // i18n-ignore: Argus workspace controls are in English.
+    available: () => !offline && Boolean(bridge.dm),
+    start: () => startCameraVoiceFromDock(bridge.dm),
+  });
   // Argus has its own welcome (WelcomeWindow.vue): keep the fork's God's Eye View launcher from showing.
   try {
     localStorage.setItem(FIRST_RUN_STORAGE_KEY, 'suppressed');

@@ -11,6 +11,15 @@ let viewer = null;
 let layer = null;
 let panel = null;
 
+export function startCameraVoiceFromDock(dm) {
+  panel ??= buildPanel();
+  document.body.append(panel.element);
+  panel.expand();
+  const ready = dm.isEnabled('vision-search') ? Promise.resolve(true)
+    : Promise.resolve(dm.setEnabled('vision-search', true, { origin: 'user' })).catch(() => false);
+  panel.speak(ready);
+}
+
 const toFeatures = (results) =>
   results.map((r) => ({
     type: 'Feature',
@@ -117,6 +126,9 @@ function buildPanel() {
     head.setAttribute('aria-expanded', String(!closed));
     head.lastChild.textContent = closed ? '+' : '–';
   };
+  const expand = () => {
+    if (el.classList.contains('argus-vs-closed')) head.onclick();
+  };
   const body = document.createElement('div');
   body.className = 'argus-vs-body';
   const input = document.createElement('input');
@@ -141,32 +153,49 @@ function buildPanel() {
   const mic = document.createElement('button');
   mic.type = 'button';
   mic.className = 'argus-vs-btn';
-  mic.textContent = 'Speak';
-  mic.setAttribute('aria-label', 'Speak to search camera frames');
-  mic.title = 'Camera voice search';
-  if (Rec) {
+  mic.textContent = 'Speak'; // i18n-ignore
+  mic.setAttribute('aria-label', 'Speak to search camera frames'); // i18n-ignore
+  mic.title = 'Camera voice search'; // i18n-ignore
+  let recognition;
+  const speak = (ready = Promise.resolve(true)) => {
+    if (!Rec) {
+      status.textContent = 'Speech recognition is unavailable here. Type a description instead.'; // i18n-ignore
+      return;
+    }
+    if (recognition) return;
     // Chrome/Edge send the audio to their cloud speech service; typed search needs none of that.
-    mic.onclick = () => {
-      const r = new Rec();
-      r.lang = 'en-US';
-      r.interimResults = false;
-      r.onstart = () => { status.textContent = 'Listening for a scene description…'; };
-      // i18n-ignore
-      r.onresult = (e) => voiceSearch(e.results[0][0].transcript, ui).catch(() => (status.textContent = 'API offline'));
-      r.onerror = ({ error }) => {
-        if (error === 'not-allowed' || error === 'service-not-allowed') {
-          status.textContent = 'Allow microphone access for this site, then try again.';
-        } else if (error === 'no-speech') {
-          status.textContent = 'No speech detected. Try again or type a description.';
-        } else {
-          status.textContent = 'Browser speech recognition failed. You can type a description.';
-        }
-      };
-      r.start();
+    const r = new Rec();
+    recognition = r;
+    r.lang = 'en-US';
+    r.interimResults = false;
+    r.onstart = () => { status.textContent = 'Listening for a scene description…'; }; // i18n-ignore
+    r.onend = () => { if (recognition === r) recognition = null; };
+    r.onresult = async (event) => {
+      try {
+        if (await ready === false) throw new Error('Camera search could not open');
+        if (el.isConnected) await voiceSearch(event.results[0][0].transcript, ui);
+      } catch {
+        status.textContent = 'Camera search unavailable'; // i18n-ignore
+      }
     };
-  } else {
+    r.onerror = ({ error }) => {
+      if (error === 'not-allowed' || error === 'service-not-allowed') {
+        status.textContent = 'Allow microphone access for this site, then try again.'; // i18n-ignore
+      } else if (error === 'no-speech') {
+        status.textContent = 'No speech detected. Try again or type a description.'; // i18n-ignore
+      } else {
+        status.textContent = 'Browser speech recognition failed. You can type a description.'; // i18n-ignore
+      }
+    };
+    try { r.start(); } catch {
+      recognition = null;
+      status.textContent = 'Could not start the microphone. Try again or type a description.'; // i18n-ignore
+    }
+  };
+  mic.onclick = () => speak();
+  if (!Rec) {
     mic.disabled = true;
-    mic.title = 'Speech recognition is unavailable in this browser';
+    mic.title = 'Speech recognition is unavailable in this browser'; // i18n-ignore
   }
   row.append(mic);
   body.append(row, status, list);
@@ -175,7 +204,7 @@ function buildPanel() {
   // The fork has global keyboard shortcuts; keep typing inside the panel.
   for (const t of ['keydown', 'keyup', 'keypress']) el.addEventListener(t, (e) => e.stopPropagation());
   input.addEventListener('keydown', (e) => e.key === 'Enter' && run());
-  return el;
+  return { element: el, speak, expand, stop: () => recognition?.abort() };
 }
 
 export function createVisionSearchLayer(services) {
@@ -198,11 +227,12 @@ export function createVisionSearchLayer(services) {
       viewer = v;
       registerVisionCredits(v);
       panel ??= buildPanel();
-      document.body.append(panel);
+      if (!panel.element.isConnected) document.body.append(panel.element);
       return enable(v);
     },
     disable: (v) => {
-      panel?.remove();
+      panel?.stop();
+      panel?.element.remove();
       return disable(v);
     },
   };

@@ -14,6 +14,12 @@ import { markRaw, shallowRef } from 'vue';
 export const useOmnibarStore = defineStore('gev-omnibar', () => {
   /** `{layers(), setLayer(id, enabled), creditPlaces?()}`, or null while disconnected. */
   const controls = shallowRef(null);
+  // A host may replace the default global voice action without replacing chat.
+  const microphone = shallowRef(null);
+
+  function connectMicrophone(next) {
+    microphone.value = next && markRaw(next);
+  }
 
   /** @param {?object} next The shell's omnibar actions, or null. */
   function connect(next) {
@@ -32,5 +38,5 @@ export const useOmnibarStore = defineStore('gev-omnibar', () => {
     runner.value = next ? markRaw(next) : null;
   }
 
-  return { controls, connect, runner, connectRunner };
+  return { controls, connect, microphone, connectMicrophone, runner, connectRunner };
 });

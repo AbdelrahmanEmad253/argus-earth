@@ -27,7 +27,7 @@ python -m uvicorn vision.api.app:app --host 127.0.0.1 --port 8000
 
 Run `npm run dev` in `web/` and open the URL it prints. A root `.env` can supply the optional Groq key for spoken responses and an AISStream key for recording AIS. For model setup and satellite data, see the [Sentinel-1 instructions](vision/sar/README.md).
 
-For voice camera search, use **Vision → Search camera frames → Speak** in Chrome or Edge. The microphone beside the bottom search bar belongs to the fork's global OpenAI voice assistant.
+For voice camera search in Chrome or Edge, use the microphone beside the bottom search bar or **Vision → Search camera frames → Speak**. Both controls use browser speech recognition and the Argus camera search API.
 
 ## What the layers show
 
@@ -38,6 +38,10 @@ For voice camera search, use **Vision → Search camera frames → Speak** in Ch
 - Sentinel-1 vessel candidates and an AIS cross-check. The default satellite example has no overlapping AIS archive. The [simulated input](contract/examples/sar_detections.json) exercises matcher outcomes against an existing archive.
 
 The [data contract](contract/README.md) describes the local snapshots. Frames, credentials, and model weights stay outside Git. Camera outputs contain aggregate counts and scene-level results.
+
+## Tests
+
+Run `python -m unittest discover -s tests -v` at the repository root and `npm test` in `web/`. The Python tests use local fixtures instead of live services and model weights. Install `vision/sar/requirements.txt` to include the SAR test.
 
 ## Prototype limits
 

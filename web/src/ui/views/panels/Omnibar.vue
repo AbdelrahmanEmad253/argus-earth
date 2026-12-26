@@ -23,7 +23,7 @@ import { vRootClass } from '../../rail/rootClass.js';
 // One field for places, layers and questions. Places run through the location
 // controls, layers through the shell's omnibar actions, and anything else can
 // go to GEV's typed chat. The mic starts voice, as the dock's button does.
-const { controls, runner } = storeToRefs(useOmnibarStore());
+const { controls, microphone, runner } = storeToRefs(useOmnibarStore());
 
 // A bundled city in the shape the place chips use, keyed by its Wikidata id
 // (namesakes are common). Showing one credits the Wikidata packs (once; the
@@ -47,6 +47,8 @@ const PRESET_CITIES = Object.entries(CITY_POIS).map(([id, city]) => ({
   pois: city.pois,
 }));
 const voice = useVoiceStore();
+const micAvailable = computed(() => microphone.value?.available() ?? Boolean(voice.controls));
+const micLabel = computed(() => microphone.value?.label ?? t('Talk to GEV'));
 const entityCard = useEntityCardStore();
 
 const input = ref(null);
@@ -871,7 +873,7 @@ async function choose(item, { viaKey = false } = {}) {
     else if (item.kind === 'plan') await runPlan(item.steps, current);
     else if (item.kind === 'mic') {
       // No voice connected: the row fails rather than passing for done.
-      if (!voice.controls) throw new Error();
+      if (!micAvailable.value) throw new Error();
       onMic();
     }
     else if (item.kind === 'open-draw') openDrawOptions();
@@ -1003,12 +1005,13 @@ onBeforeUnmount(() => {
 
 /** The mic button; pressing it supersedes a plan still running. */
 function onMic(supersede = false) {
-  if (screenIsOwned()) return;
+  if (screenIsOwned() || !micAvailable.value) return;
   if (supersede) {
     generation++;
     busy.value = false;
   }
-  voice.controls?.emit('button');
+  if (microphone.value) microphone.value.start();
+  else voice.controls?.emit('button');
 }
 
 const shortcut = computed(() => (isMac ? '⌘K' : 'Ctrl K'));
@@ -1073,7 +1076,7 @@ watch(
         @blur="focused = false"
       />
       <kbd class="omnibar-kbd" aria-hidden="true">{{ shortcut }}</kbd>
-      <UiButton class="omnibar-mic" :pressed="voiceOn" pressed-class="active" :disabled="!voice.controls" :label="t('Talk to GEV')" @click="onMic(true)">
+      <UiButton class="omnibar-mic" :pressed="microphone ? undefined : voiceOn" pressed-class="active" :disabled="!micAvailable" :label="micLabel" @click="onMic(true)">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>
       </UiButton>
     </div>
@@ -1114,7 +1117,7 @@ watch(
       >
         <UiIcon v-if="item.icon" class="omnibar-item-icon" :name="item.icon" :size="null" />
         <svg v-else class="omnibar-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
-        <span class="omnibar-item-label">{{ item.label }}</span>
+        <span class="omnibar-item-label">{{ item.kind === 'mic' ? micLabel : item.label }}</span>
         <small>{{ item.hint }}</small>
       </li>
     </ul>
