@@ -48,6 +48,7 @@ import { createVisionHeatmapLayer } from '../layers/vision/heatmap.js';
 import { createVisionIncidentsLayer } from '../layers/vision/incidents.js';
 import { createVisionMobilityLayer } from '../layers/vision/mobility.js';
 import { createVisionSearchLayer } from '../layers/vision/search.js';
+import { createVisionSarLayer } from '../layers/vision/sar.js';
 import { createVisionShipLayer } from '../layers/vision/ships.js';
 import { createBhoteKoshiEventLayer } from '../data/bhoteKoshiEvent.js';
 import { createBhoteKoshiLocatorLayer } from '../data/bhoteKoshiLocator.js';
@@ -67,6 +68,7 @@ export const LOCAL_ONLY_LAYER_METADATA = Object.freeze([
   Object.freeze({ id: 'vision-incidents', disposition: 'local-only' }),
   Object.freeze({ id: 'vision-mobility', disposition: 'local-only' }),
   Object.freeze({ id: 'vision-search', disposition: 'local-only' }),
+  Object.freeze({ id: 'vision-sar-vessels', disposition: 'local-only' }),
   Object.freeze({ id: 'vision-ais-matches', disposition: 'local-only' }),
 ]);
 
@@ -241,6 +243,7 @@ export function createApplicationCatalog({
         createVisionIncidentsLayer(localGeoJsonServices),
         createVisionMobilityLayer(localGeoJsonServices, sources.bikeshare),
         createVisionSearchLayer(localGeoJsonServices),
+        createVisionSarLayer(localGeoJsonServices),
         createVisionShipLayer(localGeoJsonServices),
         createApplicationCables({ source: sources.cables }),
         createApplicationRail({
