@@ -16,7 +16,7 @@ Run `npm run dev` in `web/` and open the URL it prints. A root `.env` can supply
 ## What the layers show
 
 - Camera search, weather tags, relative traffic heat, and hourly camera counts. The data comes from still frames, and an absent hour is left blank.
-- Traffic anomaly checks. Two recent counts can flag a change that needs review. The project has no confirmed crash feed.
+- CHP dispatch reports via Caltrans QuickMap and separate camera anomaly checks. Two recent camera counts can flag a change that needs review.
 - People and bicycles visible in a camera frame, with nearby GBFS dock availability when timestamps overlap. The [counting check](contract/README.md) missed the only bike-positive frame in its small sample.
 - NASA FIRMS hotspots and possible smoke evidence when a nearby camera has a usable frame. The local test verified the live feed and the detector separately.
 - Sentinel-1 vessel candidates and an AIS cross-check. The default satellite example has no overlapping AIS archive. The [simulated input](contract/examples/sar_detections.json) exercises matcher outcomes against an existing archive.

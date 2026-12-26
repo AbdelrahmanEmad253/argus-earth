@@ -17,7 +17,15 @@ const isFresh = (time, now) => {
 
 export function trafficFeatures(doc, now = Date.now()) {
   const current = isFresh(doc.generated_at, now);
-  return doc.cameras.map((camera) => {
+  const dispatch = doc.dispatch;
+  const reported = dispatch?.status === 'available' && isFresh(dispatch.as_of, now)
+    ? dispatch.reports.map(({ id, lat, lon, title }) => ({
+        type: 'Feature', id: `chp-${id}`,
+        geometry: { type: 'Point', coordinates: [lon, lat] },
+        properties: { name: title, color: '#f07578', __gevDetails: [`CHP report · ${dispatch.as_of}`] },
+      }))
+    : [];
+  const cameras = doc.cameras.map((camera) => {
     const fresh = current && isFresh(camera.frame_times[0], now);
     // A once-fresh candidate can outlive its previous frame even when the latest is still fresh.
     const comparable = isFresh(camera.frame_times[1], now);
@@ -41,6 +49,7 @@ export function trafficFeatures(doc, now = Date.now()) {
       properties: { name: camera.name, color, __gevDetails: details },
     };
   });
+  return [...reported, ...cameras];
 }
 
 async function loadSnapshot(signal) {
@@ -59,7 +68,7 @@ export function createVisionIncidentsLayer(services) {
   let pending;
   let refreshError = null;
   const layer = createLocalGeoJsonLayer({
-    id: 'vision-incidents', name: 'Traffic camera candidates', source: 'Argus Earth',
+    id: 'vision-incidents', name: 'Traffic reports and camera checks', source: 'CHP / Caltrans QuickMap / Argus Earth',
     color: '#ffb347', icon: '◆', featureColor: ({ color }) => color,
     async loadFeatures({ signal }) {
       snapshot = await loadSnapshot(signal);

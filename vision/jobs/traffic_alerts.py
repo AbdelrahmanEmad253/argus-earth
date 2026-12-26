@@ -1,8 +1,14 @@
 """Publish unusual camera vehicle counts as unverified traffic candidates."""
 
 import json
+import re
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from html import unescape
 from statistics import median
+
+import requests
 
 from vision.store.db import ROOT
 from vision.store.export import z
@@ -13,6 +19,39 @@ MAX_SAMPLE_GAP = timedelta(minutes=12)
 BASELINE_DAYS = 28
 MIN_BASELINE_DAYS = 2
 MIN_BASELINE_SAMPLES = 6
+CHP_FEED = "https://quickmap.dot.ca.gov/data/chp-only.kml"
+
+
+def parse_dispatch(body):
+    reports = {}
+    for point in ET.fromstring(body).findall(".//{*}Placemark"):
+        description = point.findtext("{*}description", "")
+        report_id = re.search(r"CHP Incident (\w+)", description)
+        title = re.search(r'<h2 class="iw-title">([^<]{1,100})</h2>', description)
+        if not report_id or not title:
+            continue
+        try:
+            lon, lat = map(float, point.findtext("{*}Point/{*}coordinates", "").strip().split(",")[:2])
+        except ValueError:
+            continue
+        if 32 <= lat <= 42.1 and -124.6 <= lon <= -114:
+            key = report_id[1]
+            reports[key] = dict(id=key, lat=lat, lon=lon, title=unescape(title[1]).strip())
+    return list(reports.values())
+
+
+def current_dispatch():
+    try:
+        response = requests.get(CHP_FEED, timeout=10)
+        response.raise_for_status()
+        modified = parsedate_to_datetime(response.headers.get("Last-Modified", ""))
+        age = datetime.now(timezone.utc) - modified
+        if not timedelta(0) <= age <= FRESH:
+            return {"status": "stale", "as_of": z(modified), "reports": []}
+        return {"status": "available", "as_of": z(modified), "reports": parse_dispatch(response.content)}
+    except (requests.RequestException, ET.ParseError, TypeError, ValueError) as error:
+        print(f"[CHP dispatch] {type(error).__name__}", flush=True)
+        return {"status": "unavailable", "as_of": None, "reports": []}
 
 
 def camera_status(recent, now, baseline, sample_count, day_count):
@@ -97,6 +136,7 @@ def build(con, now=None):
 
 def refresh_incidents(con):
     doc = build(con)
+    doc["dispatch"] = current_dispatch()
     body = json.dumps(doc, indent=1)
     for path in (OUT, ROOT / "web/dist/vision/traffic_alerts.json"):
         if path == OUT or path.parent.parent.is_dir():

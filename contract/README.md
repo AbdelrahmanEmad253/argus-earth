@@ -47,6 +47,8 @@ The traffic heatmap reads `latest.json`. It shows the relative intensity of posi
 
 `web/public/vision/traffic_alerts.json` contains `schema_version`, `generated_at`, and `cameras`. Rows include `camera_id`, `name`, `lat`, `lon`, `status`, two recent `frame_times` and `counts` when available, plus `baseline_median`, `baseline_samples`, and `baseline_days`. Status is `candidate`, `no_signal`, `insufficient_data`, or `stale`. Candidates have two independent, recent daylight frames with elevated counts against the same camera's baseline. They indicate an unusual count and require independent evidence of any incident.
 
+The same snapshot may include `dispatch` with `status` (`available`, `stale`, or `unavailable`), `as_of`, and public CHP reports (`id`, `lat`, `lon`, `title`) from [Caltrans QuickMap](https://quickmap.dot.ca.gov/trafficMapFaq.html). Dispatch pins identify the reporting source and refresh time. They are distinct from camera count anomalies and expire if the feed is more than 20 minutes old.
+
 ## Extra files (not in the original plan)
 - `data/ais.duckdb`: table `ais(mmsi, t, lat, lon, sog, cog, name)`, English Channel ship positions, written by `vision/fetch/ais.py`. Separate file because DuckDB allows one writer per file on Windows.
 
