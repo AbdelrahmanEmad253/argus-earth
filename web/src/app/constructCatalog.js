@@ -42,6 +42,14 @@ import { createOsmOverlayLayers } from '../data/osmOverlays.js';
 import { createApplicationStreetLevel } from './layers/streetLevel.js';
 import { createInfrastructureLayers } from '../data/infrastructure.js';
 import { localGeoJsonServices } from './localGeojsonServices.js';
+import { createVisionCamerasLayer } from '../layers/vision/cameras.js';
+import { createVisionFireLayer } from '../layers/vision/fire.js';
+import { createVisionHeatmapLayer } from '../layers/vision/heatmap.js';
+import { createVisionIncidentsLayer } from '../layers/vision/incidents.js';
+import { createVisionMobilityLayer } from '../layers/vision/mobility.js';
+import { createVisionSearchLayer } from '../layers/vision/search.js';
+import { createVisionSarLayer } from '../layers/vision/sar.js';
+import { createVisionShipLayer } from '../layers/vision/ships.js';
 import { createBhoteKoshiEventLayer } from '../data/bhoteKoshiEvent.js';
 import { createBhoteKoshiLocatorLayer } from '../data/bhoteKoshiLocator.js';
 
@@ -53,6 +61,15 @@ export const LOCAL_ONLY_LAYER_METADATA = Object.freeze([
   Object.freeze({ id: 'local-adsb', disposition: 'local-only' }),
   // Voice search results belong to this session, like a receiver to this machine.
   Object.freeze({ id: 'osm-places', disposition: 'local-only' }),
+  // Argus Earth: points come from this machine's own pipeline output.
+  Object.freeze({ id: 'vision-cameras', disposition: 'local-only' }),
+  Object.freeze({ id: 'vision-fire', disposition: 'local-only' }),
+  Object.freeze({ id: 'vision-density-heatmap', disposition: 'local-only' }),
+  Object.freeze({ id: 'vision-incidents', disposition: 'local-only' }),
+  Object.freeze({ id: 'vision-mobility', disposition: 'local-only' }),
+  Object.freeze({ id: 'vision-search', disposition: 'local-only' }),
+  Object.freeze({ id: 'vision-sar-vessels', disposition: 'local-only' }),
+  Object.freeze({ id: 'vision-ais-matches', disposition: 'local-only' }),
 ]);
 
 /** Serialization metadata for every layer the application catalog constructs. */
@@ -220,6 +237,14 @@ export function createApplicationCatalog({
         createApplicationCyclones({ feed: sources.cyclones }),
         ...createOsmOverlayLayers(),
         ...createInfrastructureLayers(localGeoJsonServices),
+        createVisionCamerasLayer(localGeoJsonServices),
+        createVisionFireLayer(localGeoJsonServices),
+        createVisionHeatmapLayer(),
+        createVisionIncidentsLayer(localGeoJsonServices),
+        createVisionMobilityLayer(localGeoJsonServices, sources.bikeshare),
+        createVisionSearchLayer(localGeoJsonServices),
+        createVisionSarLayer(localGeoJsonServices),
+        createVisionShipLayer(localGeoJsonServices),
         createApplicationCables({ source: sources.cables }),
         createApplicationRail({
           surface,

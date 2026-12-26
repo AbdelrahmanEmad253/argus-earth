@@ -10,7 +10,7 @@ import { createStationPanel } from './stationPanel.js';
  * A camera port that follows what it is told to and keeps a follow offset,
  * as the renderer's does once the follow has framed the eye.
  */
-function fakeFollowCamera({ eye, offset }) {
+function fakeFollowCamera({ eye, offset, onOffsetSet }) {
   const camera = {
     eye,
     offset,
@@ -23,6 +23,7 @@ function fakeFollowCamera({ eye, offset }) {
       set(next) {
         camera.offset = { ...next };
         camera.offsetsSet.push({ ...next });
+        onOffsetSet?.(camera.offsetsSet.length);
       },
     },
   };
@@ -124,13 +125,15 @@ function fixture() {
   };
 }
 
-test('the zoom is offered, and runs, only while the follow camera is on the station', async (t) => {
+test('the zoom is offered, and runs, only while the follow camera is on the station', { timeout: 5000 }, async (t) => {
   const f = fixture();
   t.after(() => f.panel._destroyStationPanel());
   const viewer = {};
+  const zoomSteps = Promise.withResolvers();
   const camera = fakeFollowCamera({
     eye: { x: 5000, y: 0, z: 0 },
     offset: { x: 3000, y: 4000, z: 0 },
+    onOffsetSet: (count) => { if (count >= 3) zoomSteps.resolve(); },
   });
   const frames = [];
   const { unbind } = bindFakeDraw(viewer, {
@@ -158,7 +161,7 @@ test('the zoom is offered, and runs, only while the follow camera is on the stat
   f.panel._syncStationPanel();
   assert.equal(f.view().zoom.offered, true);
   assert.equal(f.actions.zoomStation(), true);
-  await sleep(120);
+  await zoomSteps.promise;
   const ranges = camera.offsetsSet.map((o) => Math.hypot(o.x, o.y, o.z));
   assert.ok(ranges.length >= 3, 'the zoom stepped the follow offset');
   for (let i = 0; i < ranges.length; i++) {

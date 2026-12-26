@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-29T14:06:00Z",
+  "cameras": [
+    {"camera_id":"austin_sample_downtown","lat":30.266,"lon":-97.746,"frame_time":"2026-11-29T14:05:00Z","is_night":false,"density":{"car":17,"truck":2,"bus":1,"motorcycle":0,"total":20},"weather":{"label":"clear","score":0.26},"people_bikes":{"person":5,"bicycle":1}},
+    {"camera_id":"austin_sample_river","lat":30.251,"lon":-97.757,"frame_time":"2026-11-29T14:04:00Z","is_night":false,"density":{"car":4,"truck":0,"bus":0,"motorcycle":0,"total":4},"weather":{"label":"wet_road","score":0.22},"people_bikes":{"person":2,"bicycle":0}},
+    {"camera_id":"caltrans_sample_la","lat":34.054,"lon":-118.244,"frame_time":"2026-11-29T14:00:00Z","is_night":true,"density":null,"weather":{"label":"unknown","score":0},"people_bikes":null},
+    {"camera_id":"tfl_sample_london","lat":51.507,"lon":-0.128,"frame_time":"2026-11-29T14:05:00Z","is_night":false,"density":{"car":0,"truck":0,"bus":0,"motorcycle":0,"total":0},"weather":null,"people_bikes":{"person":1,"bicycle":0}}
+  ]
+}

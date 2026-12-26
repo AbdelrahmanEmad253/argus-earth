@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "scene_time": "2026-11-29T12:00:00Z",
+  "sample": true,
+  "detections": [
+    {"detection_id": "sample-near-report", "lat": 50.085, "lon": -0.037},
+    {"detection_id": "sample-no-match", "lat": 50.8, "lon": -0.95},
+    {"detection_id": "sample-low-coverage", "lat": 50.72, "lon": -0.65}
+  ]
+}

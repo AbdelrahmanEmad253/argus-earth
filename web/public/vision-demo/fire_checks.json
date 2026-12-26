@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-29T14:06:00Z",
+  "checks": [{"hotspot_id":"sample-fire","lat":34.15,"lon":-118.35,"hotspot_time":"2026-11-29T13:00:00Z","status":"no_frame","camera_ids":["caltrans_sample_la"],"evidence":[]}]
+}

@@ -8,12 +8,20 @@ import {
   UNIT_TEST_ROOTS,
   allocationTestArgs,
   assertCalibratedAllocationRuntime,
+  batchUnitTestFiles,
   buildUnitTestPlan,
   discoverUnitTestFiles,
   isCalibratedAllocationRuntime,
 } from '../scripts/run-unit-tests.mjs';
 
 const repositoryRoot = fileURLToPath(new URL('..', import.meta.url));
+
+test('the Windows command budget splits ordered file names without dropping any', () => {
+  const files = ['s/one', 's/two', 's/three', 's/four'];
+  assert.deepEqual(batchUnitTestFiles(files, 18), [['s/one', 's/two'], ['s/three'], ['s/four']]);
+  assert.deepEqual(batchUnitTestFiles(files, Infinity), [files]);
+  assert.deepEqual(batchUnitTestFiles([], 18), []);
+});
 
 /** Every `*.test.mjs` a contributor could add, found without consulting the runner. */
 function testFilesOnDisk(root) {

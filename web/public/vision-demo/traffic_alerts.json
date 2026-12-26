@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-29T14:06:00Z",
+  "cameras": [{"camera_id":"austin_sample_downtown","name":"Sample Austin downtown","lat":30.266,"lon":-97.746,"status":"stale","frame_times":["2026-11-29T14:05:00Z"],"counts":[20],"baseline_median":null,"baseline_samples":0,"baseline_days":0}],
+  "dispatch":{"status":"unavailable","as_of":null,"reports":[]}
+}

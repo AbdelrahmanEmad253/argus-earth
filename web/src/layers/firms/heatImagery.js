@@ -36,7 +36,7 @@ const defaultCanvas = (width, height) => {
  *   on, so nothing is draped).
  * @param {(width: number, height: number) => object} [options.createCanvas]
  */
-export function createHeatImagery({ getHost, createCanvas = defaultCanvas }) {
+export function createHeatImagery({ getHost, createCanvas = defaultCanvas, rectangle = WORLD }) {
   let raster = null;
   let layer = null;
   /** The host the layer is draped on: its globe port and kind. */
@@ -72,7 +72,7 @@ export function createHeatImagery({ getHost, createCanvas = defaultCanvas }) {
     layer = host.globe.imagery.add({
       kind: 'single-image',
       url: canvas.toDataURL('image/png'),
-      rectangle: WORLD,
+      rectangle,
       zOrder: HEAT_IMAGERY_Z,
     });
     globe = host.globe;
