@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-29T14:06:00Z",
+  "cameras": [
+    {"camera_id":"austin_sample_downtown","name":"Sample Austin downtown","hours":[{"hour":"2026-11-29T11:00:00Z","avg_total":0,"frames":1},{"hour":"2026-11-29T12:00:00Z","avg_total":8.5,"frames":2},{"hour":"2026-11-29T14:00:00Z","avg_total":20,"frames":3}]},
+    {"camera_id":"austin_sample_river","name":"Sample Austin riverside","hours":[{"hour":"2026-11-29T14:00:00Z","avg_total":4,"frames":1}]}
+  ]
+}

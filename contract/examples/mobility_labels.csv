@@ -1,0 +1,13 @@
+frame_id,person,bicycle,note
+austin_109_20261125T205325Z,4,0,
+austin_132_20261125T205325Z,2,0,
+austin_559_20261129T135644Z,0,0,
+austin_561_20261125T205325Z,2,0,
+austin_133_20261125T212029Z,11,2,Partial occlusions
+austin_291_20261129T135144Z,1,0,
+austin_132_20261129T140144Z,0,0,
+caltrans_d7_i1101857thst_20261125T205325Z,0,0,
+caltrans_d7_i110836alpinestonramp_20261125T205325Z,0,0,
+tfl_00001.04223_20261129T133144Z,,,Corrupted lower half
+tfl_00001.06502_20261129T132644Z,,,Operator placeholder
+tfl_00001.07450_20261129T133144Z,,,Deep shadow and indistinct figures

@@ -9,7 +9,12 @@ PLAN.md
 private/
 graphify-out/
 # data and tooling
-data/
+/data/
 .venv/
 __pycache__/
 node_modules/
+*.pt
+web/public/vision/
+CLAUDE.md
+SESSION_HANDOFF.md
+PROJECT_LOG.md

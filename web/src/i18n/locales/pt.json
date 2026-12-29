@@ -1,8 +1,13 @@
 {
+  "AIS vessel matching": "Correspondência de embarcações com AIS",
+  "Camera counts and bike docks": "Contagens por câmaras e estações de bicicletas",
+  "Camera traffic heatmap": "Mapa de calor do trânsito por câmaras",
+  "Fire camera checks": "Verificação de incêndios por câmaras",
   "Installations searched": "Área de busca de instalações",
   "Open Data Layers": "Abrir camadas de dados",
   "Breakdown covers {n} of {total} loaded": "A distribuição abrange {n} de {total} itens carregados",
   "Fire detections": "Detecções de incêndio",
+  "Sentinel-1 vessel candidates": "Possíveis embarcações no Sentinel-1",
   "TomTom flow from saved tiles": "Fluxo de tráfego TomTom dos blocos de mapa salvos",
   "Precipitation": "Precipitação",
   "At the centre of the view": "No centro da visualização",
@@ -10,6 +15,7 @@
   "Loaded traffic dots": "Pontos de tráfego carregados",
   "News feed unavailable": "Feed de notícias indisponível",
   "Developing: {name}": "Em desenvolvimento: {name}",
+  "Traffic reports and camera checks": "Avisos de trânsito e verificações por câmaras",
   "{count} events today": {
     "one": "{count} evento hoje",
     "many": "{count} de eventos hoje",
@@ -4580,5 +4586,7 @@
   "1–3 days": "1–3 dias",
   "Older or unknown": "Mais antigo ou desconhecido",
   "Colour shows the age of each area.": "A cor indica a idade de cada área.",
-  "Age counts from WFIGS mapping time, else the record's last edit. Perimeters simplified to ~100 m.": "Idade a partir do mapeamento do WFIGS ou, na falta dele, da última edição do registro. Perímetros simplificados a ~100 m."
+  "Age counts from WFIGS mapping time, else the record's last edit. Perimeters simplified to ~100 m.": "Idade a partir do mapeamento do WFIGS ou, na falta dele, da última edição do registro. Perímetros simplificados a ~100 m.",
+  "Vision Cameras": "Vision Cameras",
+  "Vision Search": "Vision Search"
 }

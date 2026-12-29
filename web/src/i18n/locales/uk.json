@@ -1,8 +1,13 @@
 {
+  "AIS vessel matching": "Зіставлення суден з AIS",
+  "Camera counts and bike docks": "Підрахунок за камерами й велостанції",
+  "Camera traffic heatmap": "Теплова карта руху за камерами",
+  "Fire camera checks": "Перевірка пожеж за камерами",
   "Installations searched": "Область пошуку об’єктів",
   "Open Data Layers": "Відкрити шари даних",
   "Breakdown covers {n} of {total} loaded": "Розподіл охоплює {n} із {total} завантажених об’єктів",
   "Fire detections": "Виявлення пожеж",
+  "Sentinel-1 vessel candidates": "Можливі судна за Sentinel-1",
   "TomTom flow from saved tiles": "Дані TomTom про рух зі збережених тайлів",
   "Precipitation": "Опади",
   "At the centre of the view": "У центрі області перегляду",
@@ -10,6 +15,7 @@
   "Loaded traffic dots": "Завантажені точки руху",
   "News feed unavailable": "Стрічка новин недоступна",
   "Developing: {name}": "Розвиток подій: {name}",
+  "Traffic reports and camera checks": "Дорожні повідомлення та перевірки за камерами",
   "{count} events today": {
     "one": "{count} подія сьогодні",
     "few": "{count} події сьогодні",
@@ -4685,5 +4691,7 @@
   "1–3 days": "1–3 дні",
   "Older or unknown": "Старше або невідомо",
   "Colour shows the age of each area.": "Колір показує вік кожної ділянки.",
-  "Age counts from WFIGS mapping time, else the record's last edit. Perimeters simplified to ~100 m.": "Вік — від картування WFIGS, інакше від останнього редагування запису. Контури спрощено до ~100 м."
+  "Age counts from WFIGS mapping time, else the record's last edit. Perimeters simplified to ~100 m.": "Вік — від картування WFIGS, інакше від останнього редагування запису. Контури спрощено до ~100 м.",
+  "Vision Cameras": "Vision Cameras",
+  "Vision Search": "Vision Search"
 }

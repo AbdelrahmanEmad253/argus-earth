@@ -218,8 +218,19 @@ function browserTarget(declaration) {
   return null;
 }
 
+const sourceCache = new Map();
+const importsCache = new Map();
+const reachableCache = new Map();
+const repoPath = (file) => path.normalize(file).split(path.sep).join('/');
+
+function sourceOf(file) {
+  if (!sourceCache.has(file)) sourceCache.set(file, readFileSync(path.join(root, file), 'utf8'));
+  return sourceCache.get(file);
+}
+
 function specifiersOf(file) {
-  let code = readFileSync(path.join(root, file), 'utf8');
+  if (importsCache.has(file)) return importsCache.get(file);
+  let code = sourceOf(file);
   if (file.endsWith('.vue')) {
     const { descriptor } = parseSfc(code, { filename: file });
     code = [descriptor.script, descriptor.scriptSetup]
@@ -253,7 +264,9 @@ function specifiersOf(file) {
       if (key !== 'loc' && key !== 'start' && key !== 'end') walk(node[key]);
   };
   walk(parsers.babel.parse(code));
-  return found;
+  const imports = found.map(({ specifier, lazy }) => ({ next: resolve(file, specifier), lazy }));
+  importsCache.set(file, imports);
+  return imports;
 }
 
 /** A relative specifier as a repository file, or null when it is a package. */
@@ -265,7 +278,7 @@ function resolve(from, specifier) {
   for (const suffix of candidates) {
     const full = path.join(root, base + suffix);
     if (existsSync(full) && statSync(full).isFile())
-      return path.normalize(base + suffix);
+      return repoPath(base + suffix);
   }
   // A subgraph dropped here would hide a missing factory.
   throw new Error(`${from}: cannot resolve ${specifier}`);
@@ -276,14 +289,15 @@ function resolve(from, specifier) {
  * what has loaded once the entry has, before any lazy import resolves.
  */
 function reachable(entry, { eager = false } = {}) {
+  const key = `${eager}:${entry}`;
+  if (reachableCache.has(key)) return reachableCache.get(key);
   const seen = new Set([entry]);
   const queue = [entry];
   while (queue.length) {
     const file = queue.pop();
     if (!/\.(m?js|vue)$/.test(file)) continue;
-    for (const { specifier, lazy } of specifiersOf(file)) {
+    for (const { next, lazy } of specifiersOf(file)) {
       if (eager && lazy) continue;
-      const next = resolve(file, specifier);
       if (next === BRIDGE && FALLS_BACK.has(file)) continue;
       if (next && !seen.has(next)) {
         seen.add(next);
@@ -291,6 +305,7 @@ function reachable(entry, { eager = false } = {}) {
       }
     }
   }
+  reachableCache.set(key, seen);
   return seen;
 }
 
@@ -306,7 +321,7 @@ test('every public entry that reaches the renderer bridge loads the unbound came
   for (const [key, declaration] of Object.entries(pkg.exports)) {
     const target = browserTarget(declaration);
     if (typeof target !== 'string' || !target.startsWith('./src/')) continue;
-    const entry = path.normalize(target.slice(2));
+    const entry = repoPath(target.slice(2));
     const graph = reachable(entry);
     // Any path to the bridge counts, lazy or not; only an eager one loads
     // the factory in time for the first `cameraOf`.
@@ -346,12 +361,12 @@ function checkLookupFactory(
     !file.startsWith('src/render/') &&
     /\.(m?js|vue)$/.test(file) &&
     new RegExp(`\\b${lookup}\\b`).test(
-      readFileSync(path.join(root, file), 'utf8'),
+      sourceOf(file),
     );
   for (const [key, declaration] of Object.entries(pkg.exports)) {
     const target = browserTarget(declaration);
     if (typeof target !== 'string' || !target.startsWith('./src/')) continue;
-    const entry = path.normalize(target.slice(2));
+    const entry = repoPath(target.slice(2));
     if (![...reachable(entry)].some(calls)) continue;
     reaching += 1;
     if (
@@ -433,7 +448,7 @@ test('every public entry that reaches a findDraw caller loads the unbound draw f
   const callsFindDraw = (file) =>
     !file.startsWith('src/render/') &&
     /\.(m?js|vue)$/.test(file) &&
-    /\b(findDraw|drawOf)\(/.test(readFileSync(path.join(root, file), 'utf8'));
+    /\b(findDraw|drawOf)\(/.test(sourceOf(file));
   assert.equal(
     pkg.exports['./render/cesium/unbound'],
     `./${UNBOUND}`,
@@ -442,7 +457,7 @@ test('every public entry that reaches a findDraw caller loads the unbound draw f
   for (const [key, declaration] of Object.entries(pkg.exports)) {
     const target = browserTarget(declaration);
     if (typeof target !== 'string' || !target.startsWith('./src/')) continue;
-    const entry = path.normalize(target.slice(2));
+    const entry = repoPath(target.slice(2));
     if (![...reachable(entry)].some(callsFindDraw)) continue;
     const carrier = INJECTED[key];
     const loads = (file) => reachable(file, { eager: true }).has(DRAW_FACTORY);

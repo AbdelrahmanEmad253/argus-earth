@@ -88,9 +88,33 @@ function runTests(args) {
   return result.status ?? 1;
 }
 
+export function batchUnitTestFiles(files, maxChars) {
+  const batches = [];
+  let batch = [];
+  let chars = 0;
+  for (const file of files) {
+    const length = file.length + 3; // Include space and a possible pair of quotes.
+    if (batch.length && chars + length > maxChars) {
+      batches.push(batch);
+      batch = [];
+      chars = 0;
+    }
+    batch.push(file);
+    chars += length;
+  }
+  if (batch.length) batches.push(batch);
+  return batches;
+}
+
 export function runUnitTests() {
   const plan = buildUnitTestPlan(discoverUnitTestFiles());
-  const parallelStatus = runTests(['--test', ...plan.parallel]);
+  // Leave room under Windows' command-line limit for the executable and flags.
+  const batches = batchUnitTestFiles(plan.parallel, process.platform === 'win32' ? 24_000 : Infinity);
+  let parallelStatus = 0;
+  for (const batch of batches) {
+    const status = runTests(['--test', ...batch]);
+    if (status !== 0) parallelStatus = status;
+  }
   if (parallelStatus !== 0) return parallelStatus;
 
   // The GC-bracketed budgets are calibrated on every supported Node major.

@@ -745,6 +745,25 @@ test('omnibar uses the existing microphone and typed chat controls', async (t) =
   ]);
 });
 
+test('Argus startup microphone invokes camera voice and stays disabled offline', async (t) => {
+  const calls = [];
+  const { $, pinia, voiceEvents } = omnibarFixture(t);
+  const store = useOmnibarStore(pinia);
+  const cameraMic = {
+    label: 'Speak to search camera frames', available: () => true, start: () => calls.push('camera voice'),
+  };
+  store.connectMicrophone(cameraMic);
+  await nextTick();
+  const mic = $('.omnibar-mic');
+  assert.equal(mic.getAttribute('aria-label'), 'Speak to search camera frames');
+  mic.click();
+  assert.deepEqual(calls, ['camera voice']);
+  assert.deepEqual(voiceEvents, []);
+  store.connectMicrophone({ ...cameraMic, available: () => false });
+  await nextTick();
+  assert.equal(mic.disabled, true);
+});
+
 test('a replacement omnibar search keeps newer input and leaves the dock draft alone', async (t) => {
   const pending = [];
   const { $, type, key, input, option, mutations } = omnibarFixture(

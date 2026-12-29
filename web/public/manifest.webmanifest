@@ -1,8 +1,8 @@
 {
   "id": ".",
-  "name": "God's Eye View",
-  "short_name": "God's Eye",
-  "description": "Live spatial intelligence in the browser.",
+  "name": "Argus Earth",
+  "short_name": "Argus",
+  "description": "Computer-vision layers from public cameras on a live 3D globe.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
