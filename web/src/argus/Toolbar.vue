@@ -1,5 +1,7 @@
 <script setup>
 import { isVisionDemo } from '../layers/vision/snapshots.js';
+import UiButton from '../ui/kit/UiButton.vue';
+import UiIcon from '../ui/kit/UiIcon.vue';
 
 defineProps({ tools: { type: Array, required: true } });
 
@@ -13,10 +15,10 @@ const offlineIcons = {
   <nav id="argus-toolbar" aria-label="Tools">
     <template v-for="(t, i) in tools" :key="i">
       <hr v-if="t.sep" />
-      <button v-else type="button" :title="t.tip" :aria-label="t.tip" @click="t.run">
+      <UiButton v-else :label="t.tip" @click="t.run">
         <span v-if="isVisionDemo()" aria-hidden="true">{{ offlineIcons[t.icon] }}</span>
-        <span v-else class="material-symbols-outlined" aria-hidden="true">{{ t.icon }}</span>
-      </button>
+        <UiIcon v-else :name="t.icon" :size="null" />
+      </UiButton>
     </template>
   </nav>
 </template>

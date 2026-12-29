@@ -1,8 +1,13 @@
 {
+  "AIS vessel matching": "Correspondencia de buques con AIS",
+  "Camera counts and bike docks": "Recuentos de cámaras y estaciones de bicicletas",
+  "Camera traffic heatmap": "Mapa de calor del tráfico captado por cámaras",
+  "Fire camera checks": "Comprobación de incendios con cámaras",
   "Installations searched": "Área de búsqueda de instalaciones",
   "Open Data Layers": "Abrir capas de datos",
   "Breakdown covers {n} of {total} loaded": "El desglose abarca {n} de {total} elementos cargados",
   "Fire detections": "Detecciones de incendios",
+  "Sentinel-1 vessel candidates": "Posibles buques de Sentinel-1",
   "TomTom flow from saved tiles": "Tráfico de TomTom de las teselas guardadas",
   "Precipitation": "Precipitación",
   "At the centre of the view": "En el centro de la vista",
@@ -10,6 +15,7 @@
   "Loaded traffic dots": "Puntos de tráfico cargados",
   "News feed unavailable": "Noticias no disponibles",
   "Developing: {name}": "En desarrollo: {name}",
+  "Traffic reports and camera checks": "Avisos de tráfico y comprobaciones con cámaras",
   "{count} events today": {
     "one": "{count} suceso hoy",
     "many": "{count} de sucesos hoy",

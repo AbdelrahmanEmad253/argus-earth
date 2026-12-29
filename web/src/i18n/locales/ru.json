@@ -1,8 +1,13 @@
 {
+  "AIS vessel matching": "Сопоставление судов с АИС",
+  "Camera counts and bike docks": "Подсчёт по камерам и велостанции",
+  "Camera traffic heatmap": "Тепловая карта трафика по камерам",
+  "Fire camera checks": "Проверка пожаров по камерам",
   "Installations searched": "Область поиска объектов",
   "Open Data Layers": "Открыть слои данных",
   "Breakdown covers {n} of {total} loaded": "Разбивка охватывает {n} из {total} загруженных объектов",
   "Fire detections": "Обнаружения пожаров",
+  "Sentinel-1 vessel candidates": "Предполагаемые суда по Sentinel-1",
   "TomTom flow from saved tiles": "Данные TomTom о движении из сохранённых тайлов",
   "Precipitation": "Осадки",
   "At the centre of the view": "В центре области просмотра",
@@ -10,6 +15,7 @@
   "Loaded traffic dots": "Загруженные точки движения",
   "News feed unavailable": "Лента новостей недоступна",
   "Developing: {name}": "Развитие событий: {name}",
+  "Traffic reports and camera checks": "Дорожные сообщения и проверки по камерам",
   "{count} events today": {
     "one": "{count} событие сегодня",
     "few": "{count} события сегодня",

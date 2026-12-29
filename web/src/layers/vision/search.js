@@ -4,6 +4,9 @@ import { createLocalGeoJsonLayer } from '../../data/localGeojsonCore.js';
 import { makeWindowDraggable } from '../../argus/layout.js';
 import { attachDataManager } from '../../argus/bridge.js';
 import { registerVisionCredits } from './credits.js';
+import { Fragment, h, render } from 'vue';
+import UiButton from '../../ui/kit/UiButton.vue';
+import UiSearchField from '../../ui/kit/UiSearchField.vue';
 
 const API = '/argus';
 let features = [];
@@ -99,6 +102,7 @@ const CSS = `
 .argus-vs.argus-vs-closed .argus-vs-body{display:none}
 @media(min-width:721px){body.argus-shell:not(.cockpit-mode):not(.mobile-shell) .argus-vs{left:64px;top:56px;right:auto;bottom:auto}}
 .argus-vs-row{display:flex;gap:6px}
+.argus-vs-row .ui-search-field{flex:1;min-width:0}
 .argus-vs input{flex:1;min-width:0;padding:6px 8px;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.5);border-radius:4px;cursor:text}
 .argus-vs-btn{display:inline-block;padding:6px 10px;border:1px solid rgba(0,212,255,.5);border-radius:4px;cursor:pointer;text-align:center}
 .argus-vs-btn:hover{background:rgba(0,212,255,.15)}
@@ -112,50 +116,43 @@ const CSS = `
 `;
 
 function buildPanel() {
-  const style = document.createElement('style');
-  style.textContent = CSS;
   const el = document.createElement('div');
   el.className = 'argus-vs';
-  const head = document.createElement('button');
-  head.className = 'argus-vs-head';
-  head.setAttribute('aria-expanded', 'true');
-  // i18n-ignore
-  head.innerHTML = '<span>Vision search</span><span>–</span>';
-  head.onclick = () => {
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  render(h(Fragment, null, [
+    h('style', CSS),
+    h(UiButton, { class: 'argus-vs-head', 'aria-expanded': 'true' }, () => [h('span', 'Vision search'), h('span', '–')]),
+    h('div', { class: 'argus-vs-body' }, [
+      h('div', { class: 'argus-vs-row' }, [
+        h(UiSearchField, { label: 'Scene description', placeholder: 'snowy road, fog, heavy traffic' }), // i18n-ignore
+        h(UiButton, { class: 'argus-vs-btn argus-vs-search' }, () => 'Search'),
+        h(UiButton, {
+          class: 'argus-vs-btn argus-vs-mic', disabled: !Rec,
+          label: 'Speak to search camera frames', // i18n-ignore
+          title: Rec ? 'Camera voice search' : 'Speech recognition is unavailable in this browser', // i18n-ignore
+        }, () => 'Speak'),
+      ]),
+      h('div', { class: 'argus-vs-status', role: 'status' }),
+      h('div', { class: 'argus-vs-list ui-scroll' }),
+    ]),
+  ]), el);
+  const head = el.querySelector('.argus-vs-head');
+  const input = el.querySelector('input');
+  const status = el.querySelector('.argus-vs-status');
+  const list = el.querySelector('.argus-vs-list');
+  const ui = { status, list };
+  const toggle = () => {
     const closed = el.classList.toggle('argus-vs-closed');
     head.setAttribute('aria-expanded', String(!closed));
     head.lastChild.textContent = closed ? '+' : '–';
   };
+  head.addEventListener('click', toggle);
   const expand = () => {
-    if (el.classList.contains('argus-vs-closed')) head.onclick();
+    if (el.classList.contains('argus-vs-closed')) toggle();
   };
-  const body = document.createElement('div');
-  body.className = 'argus-vs-body';
-  const input = document.createElement('input');
-  // i18n-ignore
-  input.placeholder = 'snowy road, fog, heavy traffic';
-  const status = document.createElement('div');
-  status.className = 'argus-vs-status';
-  const list = document.createElement('div');
-  list.className = 'argus-vs-list ui-scroll';
-  const ui = { status, list };
   // i18n-ignore
   const run = () => input.value.trim() && typedSearch(input.value.trim(), ui).catch(() => (status.textContent = 'API offline'));
-  const row = document.createElement('div');
-  row.className = 'argus-vs-row';
-  const btn = document.createElement('button');
-  btn.className = 'argus-vs-btn';
-  // i18n-ignore
-  btn.textContent = 'Search';
-  btn.onclick = run;
-  row.append(input, btn);
-  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const mic = document.createElement('button');
-  mic.type = 'button';
-  mic.className = 'argus-vs-btn';
-  mic.textContent = 'Speak'; // i18n-ignore
-  mic.setAttribute('aria-label', 'Speak to search camera frames'); // i18n-ignore
-  mic.title = 'Camera voice search'; // i18n-ignore
+  el.querySelector('.argus-vs-search').addEventListener('click', run);
   let recognition;
   const speak = (ready = Promise.resolve(true)) => {
     if (!Rec) {
@@ -192,14 +189,7 @@ function buildPanel() {
       status.textContent = 'Could not start the microphone. Try again or type a description.'; // i18n-ignore
     }
   };
-  mic.onclick = () => speak();
-  if (!Rec) {
-    mic.disabled = true;
-    mic.title = 'Speech recognition is unavailable in this browser'; // i18n-ignore
-  }
-  row.append(mic);
-  body.append(row, status, list);
-  el.append(style, head, body);
+  el.querySelector('.argus-vs-mic').addEventListener('click', () => speak());
   makeWindowDraggable(el, head, 'search');
   // The fork has global keyboard shortcuts; keep typing inside the panel.
   for (const t of ['keydown', 'keyup', 'keypress']) el.addEventListener(t, (e) => e.stopPropagation());

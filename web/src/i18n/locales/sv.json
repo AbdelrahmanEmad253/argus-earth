@@ -1,8 +1,13 @@
 {
+  "AIS vessel matching": "Matchning av fartyg mot AIS",
+  "Camera counts and bike docks": "Kameraräkning och cykelstationer",
+  "Camera traffic heatmap": "Värmekarta över kameramätt trafik",
+  "Fire camera checks": "Brandkontroller med kameror",
   "Installations searched": "Sökområde för anläggningar",
   "Open Data Layers": "Öppna datalager",
   "Breakdown covers {n} of {total} loaded": "Fördelningen omfattar {n} av {total} inlästa objekt",
   "Fire detections": "Branddetektioner",
+  "Sentinel-1 vessel candidates": "Fartygskandidater från Sentinel-1",
   "TomTom flow from saved tiles": "TomTom-trafikflöde från sparade kartrutor",
   "Precipitation": "Nederbörd",
   "At the centre of the view": "I mitten av kartvyn",
@@ -10,6 +15,7 @@
   "Loaded traffic dots": "Inlästa trafikpunkter",
   "News feed unavailable": "Nyhetsflödet är otillgängligt",
   "Developing: {name}": "Läget utvecklas: {name}",
+  "Traffic reports and camera checks": "Trafikrapporter och kamerakontroller",
   "{count} events today": {
     "one": "{count} händelse i dag",
     "other": "{count} händelser i dag"

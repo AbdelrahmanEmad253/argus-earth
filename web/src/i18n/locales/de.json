@@ -1,8 +1,13 @@
 {
+  "AIS vessel matching": "Schiffsabgleich mit AIS",
+  "Camera counts and bike docks": "Kamerazählungen und Fahrradstationen",
+  "Camera traffic heatmap": "Verkehrsdichte aus Kamerabildern",
+  "Fire camera checks": "Brandprüfung per Kamera",
   "Installations searched": "Suchbereich für Anlagen",
   "Open Data Layers": "Datenebenen öffnen",
   "Breakdown covers {n} of {total} loaded": "Aufschlüsselung für {n} von {total} geladenen Einträgen",
   "Fire detections": "Branderkennungen",
+  "Sentinel-1 vessel candidates": "Schiffskandidaten aus Sentinel-1",
   "TomTom flow from saved tiles": "TomTom-Verkehrsfluss aus gespeicherten Kartenkacheln",
   "Precipitation": "Niederschlag",
   "At the centre of the view": "In der Mitte des Kartenausschnitts",
@@ -10,6 +15,7 @@
   "Loaded traffic dots": "Geladene Verkehrspunkte",
   "News feed unavailable": "Nachrichtenfeed nicht verfügbar",
   "Developing: {name}": "Aktuelle Entwicklung: {name}",
+  "Traffic reports and camera checks": "Verkehrsmeldungen und Kameraprüfungen",
   "{count} events today": {
     "one": "{count} Ereignis heute",
     "other": "{count} Ereignisse heute"

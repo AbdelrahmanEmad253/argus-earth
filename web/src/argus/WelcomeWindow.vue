@@ -1,9 +1,11 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { ref } from 'vue';
 import { bridge, WELCOME_KEY } from './bridge.js';
 import { isVisionDemo } from '../layers/vision/snapshots.js';
+import UiButton from '../ui/kit/UiButton.vue';
+import UiCheckbox from '../ui/kit/UiCheckbox.vue';
+import UiDialog from '../ui/kit/UiDialog.vue';
 
-const dlg = ref(null);
 const never = ref(true);
 const closed = () => {
   bridge.welcome = false;
@@ -13,11 +15,10 @@ const closed = () => {
     // storage blocked: the welcome simply shows again next time
   }
 };
-onMounted(() => dlg.value?.showModal());
 </script>
 
 <template>
-  <dialog ref="dlg" class="argus-about argus-welcome" aria-labelledby="argus-welcome-title" @close="closed" @keydown.esc.stop>
+  <UiDialog :open="true" class="argus-about argus-welcome" aria-labelledby="argus-welcome-title" @dismiss="closed" @browser-close="closed" @keydown.esc.stop>
     <div>
       <h2 id="argus-welcome-title">Welcome to <span class="a">Argus</span> <span class="e">Earth</span></h2>
       <p>Computer-vision layers built from public camera frames, on a live 3D globe.</p>
@@ -30,8 +31,8 @@ onMounted(() => dlg.value?.showModal());
         <li><strong>Panels move</strong>: drag any panel by its header. <strong>Help › About</strong> lists the credits and licences.</li>
       </ul>
 
-      <label class="argus-welcome-never"><input v-model="never" type="checkbox" /> Don't show this again</label>
-      <p><button type="button" class="argus-welcome-go" @click="dlg.close()">Start exploring</button></p>
+      <UiCheckbox v-model="never" class="argus-welcome-never">Don't show this again</UiCheckbox>
+      <p><UiButton class="argus-welcome-go" @click="closed">Start exploring</UiButton></p>
     </div>
-  </dialog>
+  </UiDialog>
 </template>

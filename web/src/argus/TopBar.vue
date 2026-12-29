@@ -2,6 +2,7 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { useGlobeActionsStore } from '../ui/stores/globeActions.js';
 import { isVisionDemo } from '../layers/vision/snapshots.js';
+import UiButton from '../ui/kit/UiButton.vue';
 
 defineProps({ menus: { type: Array, required: true } });
 const globe = useGlobeActionsStore();
@@ -39,26 +40,25 @@ const pick = (item) => {
 
 <template>
   <header id="argus-topbar" ref="bar">
-    <button class="argus-brand" type="button" aria-label="Argus Earth: back to the start view" @click="globe.act('home')">
+    <UiButton class="argus-brand" label="Argus Earth: back to the start view" @click="globe.act('home')">
       <span class="argus-brand-a">Argus</span><span class="argus-brand-e">Earth</span>
-    </button>
+    </UiButton>
     <nav class="argus-menus" aria-label="Main menu">
       <div v-for="(m, i) in menus" :key="m.text" class="argus-menu">
-        <button
-          type="button"
+        <UiButton
           :id="`argus-menu-btn-${i}`"
           :aria-expanded="open === i"
           :aria-controls="`argus-menu-list-${i}`"
           @click="open = open === i ? -1 : i"
           @pointerenter="hover($event, i)"
-        >{{ m.text }}</button>
+        >{{ m.text }}</UiButton>
         <ul v-show="open === i" :id="`argus-menu-list-${i}`">
           <template v-for="(it, j) in m.items" :key="j">
             <li v-if="it.sep" class="argus-sep" aria-hidden="true"></li>
             <li v-else>
-              <button type="button" :disabled="it.disabled" :title="it.tip" :aria-pressed="it.checked === undefined ? undefined : Boolean(it.checked)" @click="pick(it)">
+              <UiButton :disabled="it.disabled" :title="it.tip" :pressed="it.checked === undefined ? undefined : Boolean(it.checked)" @click="pick(it)">
                 <span class="argus-check" aria-hidden="true">{{ it.checked ? '✓' : '' }}</span>{{ it.text }}
-              </button>
+              </UiButton>
             </li>
           </template>
         </ul>

@@ -1,8 +1,13 @@
 {
+  "AIS vessel matching": "AIS 船舶匹配",
+  "Camera counts and bike docks": "摄像头计数与共享单车站点",
+  "Camera traffic heatmap": "摄像头交通热力图",
+  "Fire camera checks": "火点摄像头核查",
   "Installations searched": "设施搜索范围",
   "Open Data Layers": "打开数据图层",
   "Breakdown covers {n} of {total} loaded": "分类统计涵盖已加载的 {total} 项中的 {n} 项",
   "Fire detections": "火情探测",
+  "Sentinel-1 vessel candidates": "Sentinel-1 船舶候选点",
   "TomTom flow from saved tiles": "来自已保存图块的 TomTom 路况",
   "Precipitation": "降水量",
   "At the centre of the view": "视图中心",
@@ -10,6 +15,7 @@
   "Loaded traffic dots": "已加载的交通点",
   "News feed unavailable": "新闻源不可用",
   "Developing: {name}": "事态发展：{name}",
+  "Traffic reports and camera checks": "道路通报与摄像头核查",
   "{count} events today": {
     "other": "今日 {count} 起事件"
   },

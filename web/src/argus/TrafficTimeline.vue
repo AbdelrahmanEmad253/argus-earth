@@ -1,9 +1,11 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { visionSnapshot } from '../layers/vision/snapshots.js';
+import UiCloseButton from '../ui/kit/UiCloseButton.vue';
+import UiDialog from '../ui/kit/UiDialog.vue';
+import UiSelect from '../ui/kit/UiSelect.js';
 
 const emit = defineEmits(['close']);
-const dialog = ref(null);
 const cameras = ref([]);
 const cameraId = ref('');
 const loading = ref(true);
@@ -15,7 +17,6 @@ const hours = computed(() =>
 );
 
 onMounted(async () => {
-  dialog.value.showModal();
   try {
     const response = await fetch(visionSnapshot('timeline'), { cache: 'no-store', signal: controller.signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -34,28 +35,29 @@ onBeforeUnmount(() => controller.abort());
 </script>
 
 <template>
-  <dialog
-    ref="dialog"
+  <UiDialog
+    :open="true"
     class="argus-about traffic-timeline"
     aria-labelledby="argus-timeline-title"
-    @close="emit('close')"
+    @dismiss="emit('close')"
+    @browser-close="emit('close')"
     @keydown.esc.stop
   >
     <div>
       <header>
         <h2 id="argus-timeline-title">Traffic timeline</h2>
-        <button type="button" aria-label="Close traffic timeline" @click="dialog.close()">×</button>
+        <UiCloseButton bare label="Close traffic timeline" @click="emit('close')" />
       </header>
       <p v-if="loading" role="status">Loading camera history…</p>
       <p v-else-if="failed" role="status">Camera history is unavailable.</p>
       <p v-else-if="!cameras.length" role="status">No camera counts have been collected yet.</p>
       <template v-else>
         <label for="argus-timeline-camera">Camera</label>
-        <select id="argus-timeline-camera" v-model="cameraId">
+        <UiSelect id="argus-timeline-camera" v-model="cameraId">
           <option v-for="camera in cameras" :key="camera.camera_id" :value="camera.camera_id">
             {{ camera.name }}
           </option>
-        </select>
+        </UiSelect>
         <p id="argus-timeline-note">Counts come from camera snapshots. Hours without observations are omitted.</p>
         <table aria-describedby="argus-timeline-note">
           <thead>
@@ -77,7 +79,7 @@ onBeforeUnmount(() => controller.abort());
         </table>
       </template>
     </div>
-  </dialog>
+  </UiDialog>
 </template>
 
 <style scoped>

@@ -1,8 +1,13 @@
 {
+  "AIS vessel matching": "مطابقة السفن مع AIS",
+  "Camera counts and bike docks": "إحصاءات الكاميرات ومحطات الدراجات",
+  "Camera traffic heatmap": "خريطة حرارية لحركة المرور بالكاميرات",
+  "Fire camera checks": "التحقق من الحرائق بالكاميرات",
   "Installations searched": "نطاق البحث عن المنشآت",
   "Open Data Layers": "فتح طبقات البيانات",
   "Breakdown covers {n} of {total} loaded": "يشمل التفصيل {n} من أصل {total} من العناصر المحمّلة",
   "Fire detections": "رصد الحرائق",
+  "Sentinel-1 vessel candidates": "السفن المحتملة من Sentinel-1",
   "TomTom flow from saved tiles": "تدفق حركة المرور من مربعات TomTom المحفوظة",
   "Precipitation": "الهطول",
   "At the centre of the view": "في مركز العرض",
@@ -10,6 +15,7 @@
   "Loaded traffic dots": "نقاط حركة المرور المحمّلة",
   "News feed unavailable": "مصدر بيانات الأخبار غير متاح",
   "Developing: {name}": "تطورات: {name}",
+  "Traffic reports and camera checks": "بلاغات المرور وفحوص الكاميرات",
   "{count} events today": {
     "zero": "{count} حدث اليوم",
     "one": "حدث واحد اليوم ({count})",

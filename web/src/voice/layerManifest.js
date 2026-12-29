@@ -484,6 +484,12 @@ export const VOICE_OFF_LAYERS = Object.freeze({
   news: 'browsed in the News panel; voice tools are a later step',
   'vision-cameras': 'Argus Earth pipeline layer; Groq voice agent is separate',
   'vision-search': 'Argus Earth search panel; has its own Groq voice agent',
+  'vision-fire': 'Argus Earth camera evidence layer',
+  'vision-density-heatmap': 'Argus Earth camera snapshot layer',
+  'vision-incidents': 'Argus Earth camera checks and dispatch reports',
+  'vision-mobility': 'Argus Earth camera and bike dock comparison',
+  'vision-sar-vessels': 'Argus Earth Sentinel-1 prototype',
+  'vision-ais-matches': 'Argus Earth archived AIS comparison',
   'wildlife-sightings':
     'community observation layer; no room in the prompt budget',
   rail: 'train layer; no room in the prompt budget, and "trains" still names transit',
